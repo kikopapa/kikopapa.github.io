@@ -1,6 +1,7 @@
 # 小樹爸爸的數位小工具集合地
 
 > 40+ 中年大叔的第二人生實驗室
+>
 > 理財 × 財商教育 × 圍棋 × AI × 閱讀 × 持續成長
 
 這個資料夾收納我為文章與教學做的互動小工具，不用安裝，點連結就能玩。
@@ -14,6 +15,7 @@
 ### 🎮 [FIRE 模擬器](https://kikopapa.github.io/projects/fire-simulator.html)
 
 用遊戲體驗「被動收入 ≥ 總支出 = 財富自由」。靈感來自經典的現金流桌遊，機制與內容為原創，場景採台灣薪資與房價。
+
 **適合**：想學財商的大人、親子、課堂
 
 * **玩法**：選職業（國小老師、軟體工程師、住院醫師）→ 每月抽一張卡 → 決定買資產、分期、借款或放棄
@@ -23,47 +25,76 @@
 
 > 數字為簡化設定，僅供教學，不構成投資建議。
 
-### 🎮 [FIRE 模擬器-小孩版本 ( 種出我的錢果樹 ) ](https://kikopapa.github.io/projects/kids-money-tree.html)
-* 每週抽一張卡 → 決定買資產、打工、買想要的東西，或先存起來
-* 你會看到：我的錢包、樹和鵝的成長進度、本週現金變化、欠爸媽的錢
-* 可學到：資產要慢慢養大、用時間換錢 vs 讓錢幫你工作、想要 vs 需要、借錢要付利息、遇到詐騙怎麼辦
+### 🎮 [FIRE 模擬器・小孩版（種出我的錢果樹）](https://kikopapa.github.io/projects/kids-money-tree.html)
+
+給孩子的財商遊戲，用種樹與養鵝的比喻，學習資產、時間與金錢的關係。
+
+**適合**：親子共玩、低年級到中年級孩子
+
+* **玩法**：每週抽一張卡 → 決定買資產、打工、買想要的東西，或先存起來
+* **你會看到**：我的錢包、樹和鵝的成長進度、本週現金變化、欠爸媽的錢
+* **可學到**：資產要慢慢養大、用時間換錢 vs 讓錢幫你工作、想要 vs 需要、借錢要付利息、遇到詐騙怎麼辦
 
 ### 🎯 [2030 願景畫布](https://kikopapa.github.io/projects/fire-target-2030.html)
+
 把 2030 年的目標視覺化，放在部落格選單中，幫助自己持續對焦。
+
 **適合**：想盤點人生與財務目標的人
 
-### 🎯 [數位游牧新手清單](https://kikopapa.github.io/projects/freelance-starter-checklist.html)
-自由工作者新手清單，36 個檢查項，勾選進度
-**適合**：想從上班族轉為自由工作者
+### 🧳 [數位游牧新手清單](https://kikopapa.github.io/projects/freelance-starter-checklist.html)
 
-### 🪙 [兒童理財課(財商圖卡系列)](https://kikopapa.github.io/projects/kids-finance-gallery.html)
+自由工作者新手清單，共 36 個檢查項，可勾選追蹤進度。
+
+**適合**：想從上班族轉為自由工作者的人
+
+### 🪙 [兒童理財課（財商圖卡系列）](https://kikopapa.github.io/projects/kids-finance-gallery.html)
 
 親子一起用的財商內容，把理財觀念變成孩子容易理解的畫面。
+
 **適合**：親子財商教育
+
+### 🏠 [租屋 vs. 買房 10 年財務模擬工具](https://kikopapa.github.io/projects/rent-vs-buy-simulator.html)
+
+專為台灣實務環境設計，用數字比較未來 10 年「買房」與「租屋並把資金拿去投資」，哪一種累積的總淨資產較高。
+
+**適合**：正在評估買房或租屋的人
 
 ### 🗺️ [兒童圍棋學習冒險地圖](https://kikopapa.github.io/projects/go-learning-map-plus.html)
 
 把兒童圍棋的學習路徑做成地圖，讓孩子看得到自己走到哪裡、下一站去哪。
+
 **適合**：學圍棋的孩子與家長
+
+### 📝 [圍棋記譜器](https://kikopapa.github.io/projects/go-sgf-recorder.html)
+
+19 路圍棋記譜與打譜工具，匯入 SGF 就能重現棋局，也能自己下棋記譜、分析變化。電腦、手機、iPad 都能使用。
+
+**適合**：圍棋老師、學圍棋的孩子與家長、想整理棋譜的人
+
+* **記譜**：滑鼠移動或手指拖曳預覽落點，放開即落子；自動判斷氣數、提子、禁著與打劫
+* **SGF**：匯入 `.sgf` 檔或貼上文字，匯出時保留變化圖、標記與註解
+* **變化圖**：回到前面任一手改下別處，自動建立分支，可隨時切換
+* **標記**：三角形、圈圈、叉叉、星號、數字、英文字母
+* **輔助**：悔棋、虛手、顯示 / 隱藏手順、勢力圖（陰影顯示雙方勢力範圍）
+* **限制**：目前僅支援 19 路棋盤；勢力圖是估計值，僅供參考
 
 ### ♟️ [圍棋棋風小測驗](https://kikopapa.github.io/projects/shilin-bridge-go-quiz.html)
 
-搭配文章<士林橋下的圍棋時光>製作的圍棋互動測驗，邊玩邊認識台北免費下圍棋的好去處。
+搭配文章《士林橋下的圍棋時光》製作的圍棋互動測驗，邊玩邊認識台北免費下圍棋的好去處。
+
 **適合**：圍棋愛好者、想挑戰的朋友
 
 ### 🌌 [宇宙能源尺](https://kikopapa.github.io/projects/kardashev-scale-interactive.html)
 
-以卡爾達肖夫指數（Kardashev scale）為基礎的互動工具，從「文明等級」的角度，看人類目前走到哪一步。搭配文章<我們連第 1 級文明都還不是？>。
-**適合**：對科普與宇宙有興趣的人
+以卡爾達肖夫指數（Kardashev scale）為基礎的互動工具，從「文明等級」的角度，看人類目前走到哪一步。搭配文章《我們連第 1 級文明都還不是？》。
 
-### 🎯 [租屋 vs. 買房 10年財務模擬工具](https://kikopapa.github.io/projects/rent-vs-buy-simulator.html)
-專為台灣實務環境設計的「租屋 vs. 買房 10年財務模擬工具」。它透過量化的方式，幫助使用者評估在未來 10 年內「買房」或「租屋並將資金拿去投資」哪一種選擇能累積較高的總淨資產
+**適合**：對科普與宇宙有興趣的人
 
 ---
 
 ## 如何使用
 
-1. 點上方工具名稱，直接在瀏覽器開啟（電腦、手機皆可）。
+1. 點上方工具名稱，直接在瀏覽器開啟（電腦、手機、平板皆可）。
 2. 想在課堂或活動中使用，歡迎來信洽詢。
 
 ## 技術說明
@@ -76,7 +107,7 @@
 **小樹爸爸 KIKOPAPA｜KIKO Journey**
 記錄理財、財商教育、圍棋、AI、閱讀與持續成長的第二人生實驗。
 
-* 👉 關於我：[www.kikopapa.com/p/about-me](https://www.kikopapa.com](https://www.kikopapa.com/p/about-me.html))
+* 👉 關於我：[www.kikopapa.com/p/about-me](https://www.kikopapa.com/p/about-me.html)
 
 ## 回饋與合作
 
