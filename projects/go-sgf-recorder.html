@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>圍棋記譜器 | SGF 匯入・提子・悔棋</title>
+<style>
+:root{--bg:#1d1f1c;--panel:#272a26;--line:#3a3e38;--ink:#e9e6dc;--mute:#9a9d92;--acc:#d8a94a;--danger:#d9604c}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;padding:16px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));max-width:1200px;margin:0 auto;min-height:100%;align-items:start}
+#stage{width:100%;aspect-ratio:1;max-height:calc(100vh - 32px);margin:0 auto;border-radius:6px;overflow:hidden;box-shadow:0 8px 30px #0008}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:12px}
+h1{font-size:18px;margin:0;font-weight:700;letter-spacing:.04em}
+.status{font-size:15px;line-height:1.6}
+.status b{color:var(--acc)}
+.meta{font-size:13px;color:var(--mute);line-height:1.6}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button,.btn{flex:1 1 auto;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:#33372f;color:var(--ink);font:inherit;font-size:15px;cursor:pointer;text-align:center;display:inline-flex;align-items:center;justify-content:center}
+button:hover,.btn:hover{background:#3d4237}
+button:active{transform:scale(.97)}
+button:focus-visible,.btn:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.on{background:var(--acc);color:#1d1f1c;border-color:var(--acc);font-weight:700}
+button.warn{color:var(--danger)}
+input[type=range]{width:100%;height:32px;accent-color:var(--acc)}
+textarea{width:100%;height:120px;background:#1d1f1c;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;font:12px/1.4 ui-monospace,Menlo,monospace;resize:vertical;-webkit-user-select:text;user-select:text}
+#cmt{font-size:13px;line-height:1.6;color:var(--ink);background:#1d1f1c;border-radius:8px;padding:8px;min-height:44px;max-height:120px;overflow:auto;white-space:pre-wrap}
+#cmt{font-family:inherit;height:72px}
+footer{max-width:1200px;margin:8px auto 0;padding:20px 16px calc(24px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);text-align:center;color:var(--mute);font-size:13px;line-height:1.8}
+footer strong{color:var(--ink);font-weight:700}
+footer a{color:var(--acc);text-decoration:none;border-bottom:1px solid transparent}
+footer a:hover,footer a:focus-visible{border-bottom-color:var(--acc);outline:none}
+#msg{font-size:13px;color:var(--danger);min-height:18px}
+.hint{font-size:12px;color:var(--mute)}
+@media (max-width:860px){.app{grid-template-columns:1fr;padding:10px}#stage{max-height:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="stage"><canvas id="cv" aria-label="19 路圍棋棋盤"></canvas></div>
+  <aside class="panel">
+    <h1>圍棋記譜器</h1>
+    <div class="status" id="status"></div>
+    <div class="meta" id="meta"></div>
+    <input type="range" id="slider" min="0" max="0" value="0" aria-label="手數">
+    <div class="row">
+      <button id="first" title="第一手">⏮</button>
+      <button id="prev" title="上一手 (←)">◀</button>
+      <button id="next" title="下一手 (→)">▶</button>
+      <button id="last" title="最後一手">⏭</button>
+    </div>
+    <div class="hint" style="margin-bottom:-6px">編輯模式（落子 / 標記）</div>
+    <div class="row" id="tools">
+      <button data-t="play" class="on">落子</button>
+      <button data-t="T" title="三角形">△</button>
+      <button data-t="C" title="圈圈">○</button>
+      <button data-t="X" title="叉叉">✕</button>
+      <button data-t="S" title="星號">★</button>
+      <button data-t="N" title="數字 1,2,3…">123</button>
+      <button data-t="L" title="字母 A,B,C…">ABC</button>
+      <button data-t="E" title="擦除標記">擦除</button>
+    </div>
+    <div class="row" id="branch"></div>
+    <div class="row">
+      <button id="undo" class="warn">悔棋</button>
+      <button id="pass">虛手</button>
+      <button id="nums" class="on">顯示手順</button>
+      <button id="inf" title="Bouzy 勢力估計">勢力圖</button>
+    </div>
+    <div class="row">
+      <button id="reset" class="warn">清空棋盤</button>
+      <button id="export">匯出 SGF</button>
+    </div>
+    <details id="io">
+      <summary style="cursor:pointer;min-height:36px;display:flex;align-items:center">匯入 SGF</summary>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px">
+        <textarea id="sgf" placeholder="貼上 SGF，例如 (;GM[1]SZ[19];B[pd];W[dd];B[qp])"></textarea>
+        <div class="row">
+          <button id="load" class="on">載入貼上內容</button>
+          <label class="btn">選擇 .sgf 檔<input type="file" id="file" accept=".sgf,.txt" hidden></label>
+        </div>
+      </div>
+    </details>
+    <div id="msg"></div>
+    <textarea id="cmt" placeholder="本手註解…"></textarea>
+    <div class="hint">落子：滑鼠移動或手指拖曳預覽，放開落子；回到前面手數改下別處會自動建立變化圖。標記：點交叉點加入，再點一次移除。← → 切換手數。</div>
+  </aside>
+</div>
+<footer>
+  <div>作者：<strong>小樹爸爸 (KIKOPAPA)</strong></div>
+  <div>致力於推廣圍棋教育與數位學習紀錄</div>
+  <div>更多分享：<a href="https://www.kikopapa.com" target="_blank" rel="noopener">www.kikopapa.com</a></div>
+  <div>© 2026 KIKOPAPA.COM 版權所有</div>
+</footer>
+
+<script>
+(() => {
+const N = 19, LET = 'ABCDEFGHJKLMNOPQRST';
+const STAR = [3, 9, 15];
+let setup = [], showNum = true, showInf = false, hover = null, meta = {}, tool = 'play', moves = [], cur = 0, root, curNode;
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d');
+let S = 600, cell = 30, M = 33;
+
+/* ---------- 規則：氣數、提子、禁著、打劫 ---------- */
+const nb = p => { const x = p % N, y = (p / N) | 0, r = []; if (x > 0) r.push(p - 1); if (x < N - 1) r.push(p + 1); if (y > 0) r.push(p - N); if (y < N - 1) r.push(p + N); return r; };
+function grp(b, p) {
+  const c = b[p], st = [p], seen = new Set([p]), libs = new Set();
+  for (let i = 0; i < st.length; i++) for (const q of nb(st[i])) {
+    if (b[q] === 0) libs.add(q);
+    else if (b[q] === c && !seen.has(q)) { seen.add(q); st.push(q); }
+  }
+  return { st, libs: libs.size };
+}
+// 落子並提子；b 會被修改。回傳 null 表示不合法。
+function play(b, x, y, c, ko, force) {
+  const p = y * N + x;
+  if (b[p]) return null;
+  if (!force && ko === p) return null;
+  b[p] = c;
+  const cap = [];
+  for (const q of nb(p)) if (b[q] === 3 - c && grp(b, q).libs === 0)
+    for (const s of grp(b, q).st) { cap.push(s); b[s] = 0; }
+  const own = grp(b, p);
+  if (own.libs === 0 && !force) { b[p] = 0; return null; }
+  return { cap, ko: cap.length === 1 && own.st.length === 1 && own.libs === 1 ? cap[0] : null };
+}
+function replay(n) {
+  const b = new Array(N * N).fill(0), num = new Array(N * N).fill(0);
+  setup.forEach(s => b[s.y * N + s.x] = s.c);
+  const caps = [0, 0, 0];
+  let ko = null, last = null;
+  for (let i = 0; i < n; i++) {
+    const m = moves[i]; last = m; ko = null;
+    if (m.pass) continue;
+    const r = play(b, m.x, m.y, m.c, null, true);
+    num[m.y * N + m.x] = i + 1;
+    caps[m.c] += r.cap.length;
+    r.cap.forEach(s => num[s] = 0);
+    ko = r.ko;
+  }
+  return { b, num, caps, ko, last };
+}
+const nextColor = () => cur > 0 ? 3 - moves[cur - 1].c : (+meta.HA >= 2 ? 2 : 1);
+
+/* ---------- 變化樹與操作 ---------- */
+const mkNode = (parent, m) => ({ ...m, parent, kids: [], sel: 0, marks: {}, comment: '' });
+root = curNode = mkNode(null, {});
+function sync() {   // 以 curNode 為準：祖先 + 沿著各層選定分支延伸到底，組成目前顯示的手順
+  const anc = [];
+  for (let n = curNode; n.parent; n = n.parent) anc.unshift(n);
+  anc.forEach(n => n.parent.sel = n.parent.kids.indexOf(n));
+  cur = anc.length; moves = anc.slice();
+  for (let n = curNode; n.kids.length;) { n = n.kids[n.sel]; moves.push(n); }
+}
+function child(c, x, y, pass) {   // 同一手已存在就進入，否則新增分支
+  let k = curNode.kids.find(n => !!n.pass === !!pass && n.c === c && (pass || (n.x === x && n.y === y)));
+  if (!k) { k = mkNode(curNode, pass ? { c, pass: true } : { c, x, y }); curNode.kids.push(k); }
+  curNode = k;
+}
+function place(x, y) {
+  const st = replay(cur), c = nextColor();
+  if (!play(st.b.slice(), x, y, c, st.ko)) { msg('此處不能落子（已有棋子、自殺或打劫）'); return; }
+  child(c, x, y); msg(''); render();
+}
+function passMove() { child(nextColor(), 0, 0, true); render(); }
+function undo() {   // 刪除目前這手（含其後續變化）
+  const p = curNode.parent; if (!p) return;
+  p.kids.splice(p.kids.indexOf(curNode), 1); p.sel = 0; curNode = p; msg(''); render();
+}
+function go(n) { n = Math.max(0, Math.min(moves.length, n)); curNode = n ? moves[n - 1] : root; msg(''); render(); }
+function reset() { setup = []; meta = {}; root = curNode = mkNode(null, {}); msg(''); render(); }
+function msg(t) { $('msg').textContent = t; }
+
+/* ---------- 勢力圖：Bouzy 膨脹 / 侵蝕 ---------- */
+const DIL = 5, ERO = 21;   // 19 路常用參數；調大 DIL 勢力範圍更廣，調大 ERO 邊界更保守
+function influence(b) {
+  let v = b.map(c => c === 1 ? 128 : c === 2 ? -128 : 0);
+  for (let k = 0; k < DIL; k++) v = v.map((z, p) => {
+    let pos = 0, neg = 0;
+    for (const q of nb(p)) { if (v[q] > 0) pos++; else if (v[q] < 0) neg++; }
+    return z >= 0 && neg === 0 ? z + pos : z <= 0 && pos === 0 ? z - neg : z;
+  });
+  for (let k = 0; k < ERO; k++) v = v.map((z, p) => {
+    if (z === 0) return 0;
+    let n = 0;
+    for (const q of nb(p)) if (z > 0 ? v[q] <= 0 : v[q] >= 0) n++;
+    return z > 0 ? Math.max(0, z - n) : Math.min(0, z + n);
+  });
+  return v;
+}
+
+/* ---------- 標記 ---------- */
+function nextLabel(num) {
+  const used = new Set(Object.values(curNode.marks).filter(m => m.t === 'L').map(m => m.s));
+  if (num) { let n = 1; while (used.has('' + n)) n++; return '' + n; }
+  for (const ch of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') if (!used.has(ch)) return ch;
+  return '?';
+}
+function setMark(x, y) {
+  const p = y * N + x, mk = curNode.marks, o = mk[p], t = tool === 'N' || tool === 'L' ? 'L' : tool;
+  if (tool === 'E' || (o && o.t === t)) delete mk[p];
+  else mk[p] = t === 'L' ? { t, s: nextLabel(tool === 'N') } : { t };
+  render();
+}
+function drawMark(x, y, m, b) {
+  const px = X(x), py = X(y), r = cell * .28;
+  ctx.strokeStyle = ctx.fillStyle = b === 1 ? '#f4f4f4' : b === 2 ? '#1a1a1a' : '#2b1d08';
+  ctx.lineWidth = cell * .09; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.beginPath();
+  if (m.t === 'T') { ctx.moveTo(px, py - r * 1.1); ctx.lineTo(px + r * 1.05, py + r * .8); ctx.lineTo(px - r * 1.05, py + r * .8); ctx.closePath(); ctx.stroke(); }
+  else if (m.t === 'C') { ctx.arc(px, py, r, 0, 7); ctx.stroke(); }
+  else if (m.t === 'X') { ctx.moveTo(px - r, py - r); ctx.lineTo(px + r, py + r); ctx.moveTo(px + r, py - r); ctx.lineTo(px - r, py + r); ctx.stroke(); }
+  else if (m.t === 'S') { for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .5 : r * 1.15; ctx[i ? 'lineTo' : 'moveTo'](px + rr * Math.cos(a), py + rr * Math.sin(a)); } ctx.closePath(); ctx.fill(); }
+  else {
+    if (!b) { ctx.fillStyle = '#d8ac58'; ctx.arc(px, py, cell * .34, 0, 7); ctx.fill(); ctx.fillStyle = '#2b1d08'; }
+    ctx.font = 'bold ' + Math.round(cell * (m.s.length > 1 ? .4 : .5)) + 'px system-ui,sans-serif'; ctx.fillText(m.s, px, py + 1);
+  }
+}
+
+/* ---------- 變化圖選單 ---------- */
+function renderBranch() {
+  const el = $('branch'), p = curNode.parent; el.innerHTML = '';
+  let list = null, label = '';
+  if (curNode.kids.length > 1) { list = curNode.kids; label = '下一手有分岔，選擇進入：'; }
+  else if (p && p.kids.length > 1) { list = p.kids; label = '此處有變化圖，切換：'; }
+  if (!list) return;
+  const h = document.createElement('div'); h.className = 'hint'; h.style.flex = '1 0 100%'; h.textContent = label; el.appendChild(h);
+  list.forEach((n, i) => {
+    const b = document.createElement('button');
+    b.textContent = (i + 1) + ' ' + (n.c === 1 ? '●' : '○') + (n.pass ? '虛手' : LET[n.x] + (N - n.y));
+    if (list === curNode.kids ? i === curNode.sel : n === curNode) b.className = 'on';
+    b.onclick = () => { curNode = n; msg(''); render(); };
+    el.appendChild(b);
+  });
+}
+
+/* ---------- SGF 解析 / 匯出 ---------- */
+function parseSGF(s) {
+  let i = 0;
+  const ws = () => { while (i < s.length && /\s/.test(s[i])) i++; };
+  function seq() {
+    const nodes = [], kids = [];
+    while (i < s.length) {
+      ws(); const ch = s[i];
+      if (ch === ';') {
+        i++; const node = {};
+        for (;;) {
+          ws(); let id = '';
+          while (/[A-Za-z]/.test(s[i] || '')) id += s[i++];
+          if (!id) break;
+          id = id.replace(/[a-z]/g, '');
+          ws();
+          while (s[i] === '[') {
+            i++; let v = '';
+            while (i < s.length && s[i] !== ']') { if (s[i] === '\\') i++; v += s[i++]; }
+            i++; (node[id] = node[id] || []).push(v); ws();
+          }
+        }
+        nodes.push(node);
+      } else if (ch === '(') { i++; kids.push(seq()); }
+      else if (ch === ')') { i++; break; }
+      else i++;
+    }
+    return { nodes, kids };
+  }
+  const j = s.indexOf('(');
+  if (j < 0) throw new Error('找不到 SGF 起始符號 "("');
+  i = j + 1;
+  const t = seq();
+  if (!t.nodes.length) throw new Error('SGF 內沒有任何節點');
+  return t;
+}
+const pt = v => v.length >= 2 ? [v.charCodeAt(0) - 97, v.charCodeAt(1) - 97] : null;
+function expand(v) {
+  if (v.includes(':')) { const [a, b] = v.split(':'), p = pt(a), q = pt(b), r = []; for (let x = p[0]; x <= q[0]; x++) for (let y = p[1]; y <= q[1]; y++) r.push([x, y]); return r; }
+  const p = pt(v); return p ? [p] : [];
+}
+function load(text) {
+  try {
+    const top = parseSGF(text), r0 = top.nodes[0];
+    if (r0.SZ && parseInt(r0.SZ[0]) !== N) throw new Error('目前僅支援 19 路棋盤（此檔為 SZ[' + r0.SZ[0] + ']）');
+    const rt = mkNode(null, {}), ns = [], m = {};
+    ['PB', 'PW', 'BR', 'WR', 'RE', 'KM', 'HA', 'DT', 'GN', 'PC'].forEach(k => { if (r0[k]) m[k] = r0[k][0]; });
+    [['AB', 1], ['AW', 2]].forEach(([k, c]) => (r0[k] || []).forEach(v => expand(v).forEach(([x, y]) => { if (x < N && y < N) ns.push({ x, y, c }); })));
+    const readProps = (node, n) => {
+      if (node.C) n.comment = node.C.join('\n');
+      [['TR', 'T'], ['CR', 'C'], ['MA', 'X'], ['ST', 'S']].forEach(([k, t]) => (node[k] || []).forEach(v => expand(v).forEach(([x, y]) => { if (x < N && y < N) n.marks[y * N + x] = { t }; })));
+      (node.LB || []).forEach(v => { const p = pt(v), s = v.slice(3); if (p && p[0] < N && p[1] < N && s) n.marks[p[1] * N + p[0]] = { t: 'L', s }; });
+    };
+    const attach = (par, seq) => {   // 遞迴建立完整變化樹
+      let n = par;
+      seq.nodes.forEach(node => {
+        const k = node.B ? 1 : node.W ? 2 : 0;
+        if (!k) { readProps(node, n); return; }
+        const p = pt(node[k === 1 ? 'B' : 'W'][0]);
+        const ch = mkNode(n, !p || p[0] >= N || p[1] >= N ? { c: k, pass: true } : { c: k, x: p[0], y: p[1] });
+        n.kids.push(ch); readProps(node, ch); n = ch;
+      });
+      seq.kids.forEach(sub => attach(n, sub));
+    };
+    attach(rt, top);
+    setup = ns; meta = m; root = curNode = rt;
+    while (curNode.kids.length) curNode = curNode.kids[0];   // 預設跳到主線最後一手
+    msg(''); render();
+  } catch (e) { msg('匯入失敗：' + e.message); }
+}
+function exportSGF() {
+  const esc = s => String(s).replace(/([\]\\])/g, '\\$1'), co = p => String.fromCharCode(97 + p % N, 97 + ((p / N) | 0));
+  const props = n => {
+    let o = '';
+    if (n.c) o += (n.c === 1 ? 'B' : 'W') + '[' + (n.pass ? '' : co(n.y * N + n.x)) + ']';
+    [['T', 'TR'], ['C', 'CR'], ['X', 'MA'], ['S', 'ST']].forEach(([t, k]) => { const ps = Object.keys(n.marks).filter(p => n.marks[p].t === t); if (ps.length) o += k + ps.map(p => '[' + co(+p) + ']').join(''); });
+    const lb = Object.keys(n.marks).filter(p => n.marks[p].t === 'L');
+    if (lb.length) o += 'LB' + lb.map(p => '[' + co(+p) + ':' + esc(n.marks[p].s) + ']').join('');
+    if (n.comment) o += 'C[' + esc(n.comment) + ']';
+    return o;
+  };
+  const ser = n => { let o = ';' + props(n); if (n.kids.length === 1) o += ser(n.kids[0]); else n.kids.forEach(k => o += '(' + ser(k) + ')'); return o; };
+  let h = 'GM[1]FF[4]CA[UTF-8]SZ[19]';
+  ['PB', 'PW', 'BR', 'WR', 'RE', 'KM', 'HA', 'DT', 'GN', 'PC'].forEach(k => { if (meta[k]) h += k + '[' + esc(meta[k]) + ']'; });
+  const ab = setup.filter(q => q.c === 1), aw = setup.filter(q => q.c === 2);
+  if (ab.length) h += 'AB' + ab.map(q => '[' + co(q.y * N + q.x) + ']').join('');
+  if (aw.length) h += 'AW' + aw.map(q => '[' + co(q.y * N + q.x) + ']').join('');
+  let o = '(;' + h + props(root);
+  if (root.kids.length === 1) o += ser(root.kids[0]); else root.kids.forEach(k => o += '(' + ser(k) + ')');
+  return o + ')';
+}
+
+/* ---------- 繪圖 ---------- */
+function resize() {
+  const r = $('stage').getBoundingClientRect(), d = window.devicePixelRatio || 1;
+  S = r.width; cv.width = cv.height = Math.round(S * d);
+  ctx.setTransform(d, 0, 0, d, 0, 0);
+  cell = S / 20.2; M = cell * 1.1; draw();
+}
+const X = i => M + i * cell;
+function stone(x, y, c, a) {
+  const px = X(x), py = X(y), r = cell * 0.47;
+  ctx.globalAlpha = a || 1;
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = cell * .15; ctx.shadowOffsetY = cell * .06;
+  const g = ctx.createRadialGradient(px - r * .35, py - r * .35, r * .1, px, py, r);
+  if (c === 1) { g.addColorStop(0, '#5a5a5a'); g.addColorStop(1, '#0c0c0c'); } else { g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#cfcfc6'); }
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, py, r, 0, 7); ctx.fill(); ctx.restore();
+  ctx.globalAlpha = 1;
+}
+function draw() {
+  const st = replay(cur);
+  ctx.clearRect(0, 0, S, S);
+  const bg = ctx.createLinearGradient(0, 0, S, S); bg.addColorStop(0, '#e0b863'); bg.addColorStop(1, '#cfa24f');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, S, S);
+  ctx.strokeStyle = '#3b2c10'; ctx.lineWidth = Math.max(1, cell * .035); ctx.beginPath();
+  for (let i = 0; i < N; i++) { ctx.moveTo(X(0), X(i)); ctx.lineTo(X(N - 1), X(i)); ctx.moveTo(X(i), X(0)); ctx.lineTo(X(i), X(N - 1)); }
+  ctx.stroke();
+  ctx.strokeRect(X(0), X(0), X(N - 1) - X(0), X(N - 1) - X(0));
+  ctx.fillStyle = '#3b2c10';
+  STAR.forEach(a => STAR.forEach(b => { ctx.beginPath(); ctx.arc(X(a), X(b), cell * .11, 0, 7); ctx.fill(); }));
+  ctx.font = Math.round(cell * .36) + 'px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#5b4519';
+  for (let i = 0; i < N; i++) { ctx.fillText(LET[i], X(i), M * .5); ctx.fillText(LET[i], X(i), S - M * .5); ctx.fillText(N - i, M * .5, X(i)); ctx.fillText(N - i, S - M * .5, X(i)); }
+  if (showInf) influence(st.b).forEach((z, p) => {
+    if (!z) return;
+    const a = Math.min(.55, .2 + Math.abs(z) * .03);
+    ctx.fillStyle = z > 0 ? `rgba(15,15,15,${a})` : `rgba(255,255,255,${a})`;
+    ctx.fillRect(X(p % N) - cell / 2, X((p / N) | 0) - cell / 2, cell, cell);
+  });
+  for (let p = 0; p < N * N; p++) if (st.b[p]) {
+    const x = p % N, y = (p / N) | 0; stone(x, y, st.b[p]);
+    const last = st.last && !st.last.pass && st.last.y * N + st.last.x === p;
+    if (showNum && st.num[p] && !curNode.marks[p]) {
+      ctx.fillStyle = last ? '#e0452f' : (st.b[p] === 1 ? '#f1f1f1' : '#111');
+      ctx.font = 'bold ' + Math.round(cell * (st.num[p] > 99 ? .32 : .4)) + 'px system-ui,sans-serif';
+      ctx.fillText(st.num[p], X(x), X(y) + 1);
+    } else if (last) {
+      ctx.strokeStyle = '#e0452f'; ctx.lineWidth = cell * .08; ctx.beginPath(); ctx.arc(X(x), X(y), cell * .2, 0, 7); ctx.stroke();
+    }
+  }
+  if (curNode.kids.length > 1) curNode.kids.forEach((k, i) => {   // 分岔候選點
+    if (k.pass) return;
+    const px = X(k.x), py = X(k.y);
+    ctx.strokeStyle = ctx.fillStyle = '#1f6fd1'; ctx.lineWidth = cell * .07; ctx.setLineDash([cell * .12, cell * .1]);
+    ctx.beginPath(); ctx.arc(px, py, cell * .4, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+    ctx.font = 'bold ' + Math.round(cell * .38) + 'px system-ui,sans-serif'; ctx.fillText(i + 1, px, py + 1);
+  });
+  Object.keys(curNode.marks).forEach(p => drawMark(p % N, (p / N) | 0, curNode.marks[p], st.b[p]));
+  if (st.ko != null) { ctx.strokeStyle = '#e0452f'; ctx.lineWidth = cell * .07; const x = st.ko % N, y = (st.ko / N) | 0, d = cell * .17; ctx.strokeRect(X(x) - d, X(y) - d, d * 2, d * 2); }
+  if (hover && tool !== 'play') { ctx.strokeStyle = '#1f6fd1'; ctx.lineWidth = cell * .06; ctx.beginPath(); ctx.arc(X(hover.x), X(hover.y), cell * .42, 0, 7); ctx.stroke(); }
+  else if (hover) {
+    const t = st.b.slice(), c = nextColor();
+    if (play(t, hover.x, hover.y, c, st.ko)) stone(hover.x, hover.y, c, .5);
+    else if (!st.b[hover.y * N + hover.x]) { ctx.strokeStyle = '#c0392b'; ctx.lineWidth = cell * .08; const px = X(hover.x), py = X(hover.y), d = cell * .18; ctx.beginPath(); ctx.moveTo(px - d, py - d); ctx.lineTo(px + d, py + d); ctx.moveTo(px + d, py - d); ctx.lineTo(px - d, py + d); ctx.stroke(); }
+  }
+}
+function render() {
+  sync();
+  const st = replay(cur), c = nextColor();
+  $('status').innerHTML = `第 <b>${cur}</b> / ${moves.length} 手　下一手：<b>${c === 1 ? '黑' : '白'}</b><br>提子　黑 <b>${st.caps[1]}</b>　白 <b>${st.caps[2]}</b>` + (st.last && st.last.pass ? '<br>上一手：虛手' : '');
+  if (showInf) { let bk = 0, wh = 0; influence(st.b).forEach(z => { if (z > 0) bk++; else if (z < 0) wh++; }); $('status').innerHTML += `<br>勢力估計　黑 <b>${bk}</b> 點　白 <b>${wh}</b> 點`; }
+  const m = meta, parts = [];
+  if (m.PB || m.PW) parts.push(`黑 ${m.PB || '?'}${m.BR ? ' ' + m.BR : ''}　白 ${m.PW || '?'}${m.WR ? ' ' + m.WR : ''}`);
+  if (m.RE) parts.push('結果 ' + m.RE);
+  if (m.KM) parts.push('貼目 ' + m.KM);
+  if (m.HA && +m.HA > 1) parts.push('讓子 ' + m.HA);
+  if (m.DT) parts.push(m.DT);
+  $('meta').innerHTML = parts.join('<br>');
+  $('slider').max = moves.length; $('slider').value = cur;
+  if (document.activeElement !== $('cmt')) $('cmt').value = curNode.comment || '';
+  renderBranch();
+  document.querySelectorAll('#tools button').forEach(b => b.classList.toggle('on', b.dataset.t === tool));
+  $('nums').classList.toggle('on', showNum);
+  $('inf').classList.toggle('on', showInf);
+  draw();
+}
+
+/* ---------- 指標事件（滑鼠 / 觸控 / Apple Pencil） ---------- */
+function toGrid(e) {
+  const r = cv.getBoundingClientRect(), k = S / r.width;
+  const gx = Math.round(((e.clientX - r.left) * k - M) / cell), gy = Math.round(((e.clientY - r.top) * k - M) / cell);
+  return gx >= 0 && gx < N && gy >= 0 && gy < N ? { x: gx, y: gy } : null;
+}
+function setHover(h) { if (!hover !== !h || (h && hover && (h.x !== hover.x || h.y !== hover.y))) { hover = h; draw(); } }
+cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); setHover(toGrid(e)); });
+cv.addEventListener('pointermove', e => setHover(toGrid(e)));
+cv.addEventListener('pointerup', e => { const h = toGrid(e); if (h) { if (tool === 'play') place(h.x, h.y); else setMark(h.x, h.y); } if (e.pointerType !== 'mouse') setHover(null); else draw(); });
+cv.addEventListener('pointerleave', () => setHover(null));
+cv.addEventListener('pointercancel', () => setHover(null));
+
+/* ---------- 綁定 ---------- */
+$('first').onclick = () => go(0); $('prev').onclick = () => go(cur - 1);
+$('next').onclick = () => go(cur + 1); $('last').onclick = () => go(moves.length);
+$('undo').onclick = undo; $('pass').onclick = passMove;
+$('nums').onclick = () => { showNum = !showNum; render(); };
+$('reset').onclick = () => { if (!root.kids.length && !setup.length || confirm('清空棋盤與所有手順？')) reset(); };
+$('slider').oninput = e => go(+e.target.value);
+$('inf').onclick = () => { showInf = !showInf; render(); };
+document.querySelectorAll('#tools button').forEach(b => b.onclick = () => { tool = b.dataset.t; hover = null; render(); });
+$('cmt').oninput = e => { curNode.comment = e.target.value; };
+$('load').onclick = () => load($('sgf').value);
+$('export').onclick = () => { $('sgf').value = exportSGF(); $('io').open = true; $('sgf').select(); };
+$('file').onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { $('sgf').value = r.result; load(r.result); }; r.readAsText(f); e.target.value = ''; };
+document.addEventListener('keydown', e => {
+  if (/TEXTAREA|INPUT/.test(e.target.tagName)) return;
+  if (e.key === 'ArrowLeft') go(cur - 1); else if (e.key === 'ArrowRight') go(cur + 1);
+  else if (e.key === 'Home') go(0); else if (e.key === 'End') go(moves.length);
+});
+window.addEventListener('resize', resize);
+resize(); render();
+})();
+</script>
+</body>
+</html>
