@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>錢包斷捨離檢查表｜小樹爸爸 KIKO Journey</title>
+<meta name="description" content="12 項檢查，3 分鐘看出你的錢包整理到幾分。整理前後各勾一次，產生可分享的對照圖卡。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="錢包斷捨離檢查表｜小樹爸爸 KIKO Journey">
+<meta property="og:description" content="12 項檢查，3 分鐘看出你的錢包整理到幾分。整理前後各勾一次，產生可分享的對照圖卡。">
+<meta property="og:url" content="https://kikopapa.github.io/wallet-declutter.html">
+<meta name="twitter:card" content="summary">
+<style>
+:root{color-scheme:dark;--bg:#131c26;--surface:#1b2733;--line:#2e3d4d;--text:#ebe7dd;--muted:#9fabb7;--accent:#d9b36c;--on-accent:#1a1406}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:640px;margin:0 auto;padding:28px 18px 56px}
+h1{font-size:1.6rem;line-height:1.3;margin:0 0 8px;font-weight:700}
+h2{font-size:1rem;margin:22px 0 8px;color:var(--muted);font-weight:500}
+.lead{color:var(--muted);margin:0 0 22px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.tab{background:var(--surface);color:var(--muted);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font:inherit;text-align:left;cursor:pointer}
+.tab b{display:block;color:var(--text);font-size:1.05rem}
+.tab[aria-pressed=true]{border-color:var(--accent)}
+.score{background:var(--surface);border:2px dashed var(--accent);border-radius:18px;padding:18px 20px;margin-bottom:8px}
+.row{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.num{font-size:3rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.num small{font-size:1.1rem;color:var(--muted);font-weight:500}
+.lv{font-size:1.2rem;font-weight:700;color:var(--accent)}
+.slots{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin:14px 0 12px}
+.slots i{height:8px;border-radius:2px;background:var(--line)}
+.slots i.on{background:var(--accent)}
+.score p{margin:0;color:var(--text)}
+#diff{margin-top:8px;color:var(--accent)}
+label.q{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;margin-bottom:8px;background:var(--surface);border:1px solid var(--line);border-radius:10px;cursor:pointer}
+label.q:has(input:checked){border-color:var(--accent)}
+label.q input{flex:none;width:22px;height:22px;margin:3px 0 0;accent-color:var(--accent)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0}
+.btn{font:inherit;font-weight:700;padding:12px 18px;border-radius:12px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer}
+.btn.primary{background:var(--accent);color:var(--on-accent)}
+.more{border-top:1px solid var(--line);padding-top:18px}
+.more a{display:block;color:var(--text);padding:12px 14px;margin-bottom:8px;border:1px solid var(--line);border-radius:10px;text-decoration:none;background:var(--surface)}
+.more a:hover{border-color:var(--accent)}
+.note{color:var(--muted);font-size:.9rem;margin:18px 0 6px}
+.text{background:none;border:0;color:var(--muted);font:inherit;font-size:.9rem;text-decoration:underline;padding:6px 0;cursor:pointer}
+.sig{margin-top:32px;padding-top:20px;border-top:1px dashed var(--accent);text-align:center}
+.sig p{margin:2px 0;color:var(--muted);font-size:.95rem}
+.sig .name{display:inline-block;color:var(--text);font-size:1.1rem;font-weight:700;text-decoration:none}
+.sig a{color:var(--accent);text-decoration:none}
+.sig .fine{margin-top:12px;font-size:.8rem}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+dialog{background:var(--surface);color:var(--text);border:1px solid var(--accent);border-radius:16px;padding:16px;width:min(92vw,560px)}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+dialog img{width:100%;height:auto;border-radius:10px;display:block;margin-bottom:10px}
+dialog p{margin:0 0 12px;color:var(--muted);font-size:.9rem}
+dialog .actions{margin:0}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--accent);color:var(--on-accent);padding:10px 18px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>錢包斷捨離檢查表</h1>
+  <p class="lead">12 項檢查，3 分鐘看出錢包整理到幾分。整理前勾一次，整理後再勾一次，產生對照圖卡。勾選＝已做到。</p>
+
+  <div class="tabs">
+    <button class="tab" data-m="before" aria-pressed="true"><b>整理前</b><span id="tb"></span></button>
+    <button class="tab" data-m="after" aria-pressed="false"><b>整理後</b><span id="ta"></span></button>
+  </div>
+
+  <section class="score" aria-live="polite">
+    <div class="row"><div class="num"><span id="n">0</span><small>/12</small></div><div class="lv" id="lt"></div></div>
+    <div class="slots" id="slots"></div>
+    <p id="ld"></p>
+    <p id="diff"></p>
+  </section>
+
+  <div id="list"></div>
+
+  <div class="actions">
+    <button class="btn primary" id="mk">產生結果圖卡</button>
+    <button class="btn" id="sh">分享我的結果</button>
+  </div>
+
+  <section class="more">
+    <a href="https://kikopapa-tw.blogspot.com/2021/09/organize-wallet.html">閱讀小樹爸爸的完整解析文章：我的理財之路(三) 整理錢包</a>
+    <a href="https://kikopapa-tw.blogspot.com/2022/05/money-saving-practices.html">下一步：錢包整理好了，開始存錢</a>
+  </section>
+
+  <p class="note">紀錄只存在這台裝置的瀏覽器，不蒐集任何資料。換裝置或清除瀏覽器資料後，前後對照會消失。</p>
+  <button class="text" id="clr">清除我的紀錄</button>
+
+  <footer class="sig">
+    <a class="name" href="https://www.kikopapa.com">KIKO Journey</a>
+    <p>跟著小樹一起成長</p>
+    <p class="fine">© 2026 小樹爸爸</p>
+  </footer>
+</main>
+
+<dialog id="dlg">
+  <img id="img" alt="錢包整理分數圖卡">
+  <p>iPhone：長按圖片，選「加入照片」。電腦與 Android：按「下載圖片」。</p>
+  <div class="actions">
+    <a class="btn primary" id="dl" download="wallet-declutter.png" style="text-decoration:none">下載圖片</a>
+    <button class="btn" id="cl">關閉</button>
+  </div>
+</dialog>
+<div id="toast" role="status"></div>
+
+<script>
+const FONT='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+const Q=[
+["卡片","錢包只放日常會用的卡片（5 張內）"],
+["卡片","過期、停用、不再使用的卡片已移出"],
+["卡片","每張卡我都說得出用途（證件、付款、會員、交通）"],
+["卡片","信用卡與簽帳卡分開放，主力卡一眼可取"],
+["卡片","不常用的會員卡、備用卡放在家裡固定位置"],
+["紙張","發票與收據已清掉，只留近期需報帳或保固的"],
+["紙張","名片、便條、集點卡等雜物已移出"],
+["現金","鈔票同向、依面額分開整齊放置"],
+["現金","我知道錢包現在大約有多少現金"],
+["現金","零錢已整理，或存進零錢包／撲滿"],
+["現金","備用現金有固定位置，與日常花用分開"],
+["習慣","我有固定的整理時間（例如每月一次）"]
+];
+const LV=[
+[4,"錢包等你出手","先從最容易的一步開始：清掉過期卡片和舊收據，10 分鐘就有感。"],
+[8,"已有基礎","再補 2–3 項，例如固定整理時間與現金分開放，就能進入清爽等級。"],
+[12,"錢包清爽","保持每月一次的整理，錢包就是你的財務入口。"]
+];
+const KEY="wallet-declutter-v1";
+const $=id=>document.getElementById(id);
+let S={mode:"before",c:{before:Array(12).fill(0),after:Array(12).fill(0)},t:{before:0,after:0}};
+try{
+  const r=JSON.parse(localStorage.getItem(KEY));
+  if(r&&r.c&&r.c.before&&r.c.after&&r.c.before.length===12&&r.c.after.length===12){
+    S={mode:r.mode==="after"?"after":"before",c:r.c,t:{before:r.t&&r.t.before?1:0,after:r.t&&r.t.after?1:0}};
+  }
+}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const sc=m=>S.c[m].reduce((a,b)=>a+(b?1:0),0);
+const lv=n=>LV.find(x=>n<=x[0]);
+const both=()=>S.t.before&&S.t.after;
+function diffText(){
+  const b=sc("before"),a=sc("after"),d=a-b;
+  if(d>0)return `整理前 ${b}/12 → 整理後 ${a}/12，進步 +${d} 分`;
+  if(d===0)return `整理前後都是 ${a}/12，下次再挑一項試試`;
+  return `這次 ${a}/12，比上次少 ${-d} 分，重新檢視一次`;
+}
+
+// build list once
+(function build(){
+  const list=$("list");let g="";
+  Q.forEach((q,i)=>{
+    if(q[0]!==g){g=q[0];const h=document.createElement("h2");h.textContent=g;list.appendChild(h)}
+    const l=document.createElement("label");l.className="q";
+    const c=document.createElement("input");c.type="checkbox";c.dataset.i=i;
+    const s=document.createElement("span");s.textContent=q[1];
+    l.append(c,s);list.appendChild(l);
+  });
+  list.addEventListener("change",e=>{
+    const i=e.target.dataset.i;if(i===undefined)return;
+    S.c[S.mode][i]=e.target.checked?1:0;S.t[S.mode]=1;save();sync(false);
+  });
+})();
+
+function sync(withBoxes=true){
+  const n=sc(S.mode),L=lv(n);
+  if(withBoxes)document.querySelectorAll("#list input").forEach(c=>{c.checked=!!S.c[S.mode][c.dataset.i]});
+  document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-pressed",t.dataset.m===S.mode));
+  $("tb").textContent=S.t.before?` ${sc("before")}/12`:" 尚未勾選";
+  $("ta").textContent=S.t.after?` ${sc("after")}/12`:" 尚未勾選";
+  $("n").textContent=n;
+  $("lt").textContent=L[1];
+  $("ld").textContent=L[2];
+  $("slots").innerHTML=Array.from({length:12},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("");
+  $("diff").textContent=both()?diffText():"";
+}
+document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{S.mode=t.dataset.m;save();sync()}));
+
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("show"),2500)}
+const anyData=()=>S.t.before||S.t.after;
+
+// result card
+function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+function wrap(x,t,a,y,w,lh){let l="";for(const ch of t){if(x.measureText(l+ch).width>w){x.fillText(l,a,y);y+=lh;l=ch}else l+=ch}x.fillText(l,a,y);return y}
+function drawCard(){
+  const W=1080,H=680,c=document.createElement("canvas");c.width=W;c.height=H;
+  const x=c.getContext("2d");
+  x.fillStyle="#131c26";x.fillRect(0,0,W,H);
+  rr(x,24,24,W-48,H-48,40);x.fillStyle="#1b2733";x.fill();
+  x.setLineDash([16,12]);x.lineWidth=3;x.strokeStyle="#d9b36c";rr(x,48,48,W-96,H-96,28);x.stroke();x.setLineDash([]);
+  x.textBaseline="alphabetic";
+  x.fillStyle="#9fabb7";x.font=`500 30px ${FONT}`;x.fillText("錢包整理分數",96,126);
+  if(both()){
+    const b=sc("before"),a=sc("after"),L=lv(a);
+    x.font=`500 28px ${FONT}`;x.fillStyle="#9fabb7";x.fillText("整理前",96,196);x.fillText("整理後",580,196);
+    x.font=`700 96px ${FONT}`;x.fillStyle="#ebe7dd";x.fillText(`${b}/12`,96,300);
+    x.fillStyle="#d9b36c";x.font=`700 64px ${FONT}`;x.fillText("→",450,290);
+    x.font=`700 110px ${FONT}`;x.fillText(`${a}/12`,580,306);
+    x.font=`500 32px ${FONT}`;x.fillStyle="#ebe7dd";wrap(x,diffText(),96,376,888,44);
+    x.font=`700 40px ${FONT}`;x.fillStyle="#d9b36c";x.fillText(L[1],96,452);
+    x.font=`400 27px ${FONT}`;x.fillStyle="#9fabb7";wrap(x,L[2],96,502,888,38);
+  }else{
+    const m=S.mode,n=sc(m),L=lv(n);
+    x.font=`500 28px ${FONT}`;x.fillStyle="#9fabb7";x.fillText(m==="before"?"整理前":"整理後",96,190);
+    x.font=`700 150px ${FONT}`;x.fillStyle="#ebe7dd";x.fillText(`${n}/12`,96,330);
+    x.font=`700 44px ${FONT}`;x.fillStyle="#d9b36c";x.fillText(L[1],96,424);
+    x.font=`400 28px ${FONT}`;x.fillStyle="#9fabb7";wrap(x,L[2],96,478,888,40);
+  }
+  x.font=`500 26px ${FONT}`;x.fillStyle="#9fabb7";x.fillText("小樹爸爸 KIKO Journey　www.kikopapa.com",96,596);
+  return c.toDataURL("image/png");
+}
+$("mk").addEventListener("click",()=>{
+  if(!anyData()){toast("先勾選至少一項");return}
+  const u=drawCard();$("img").src=u;$("dl").href=u;$("dlg").showModal();
+});
+$("cl").addEventListener("click",()=>$("dlg").close());
+
+// share
+$("sh").addEventListener("click",async()=>{
+  if(!anyData()){toast("先勾選至少一項");return}
+  const m=both()?`整理前 ${sc("before")}/12 → 整理後 ${sc("after")}/12`:`${sc(S.mode)}/12`;
+  const text=`我的錢包整理分數：${m}。你的錢包幾分？`;
+  const url=location.href.split("#")[0];
+  if(navigator.share){
+    try{await navigator.share({title:document.title,text,url});return}
+    catch(e){if(e&&e.name==="AbortError")return}
+  }
+  try{await navigator.clipboard.writeText(text+" "+url);toast("已複製分享文字")}
+  catch(e){toast("請手動複製網址分享")}
+});
+
+// clear
+$("clr").addEventListener("click",()=>{
+  if(!confirm("清除整理前與整理後的所有紀錄？"))return;
+  S={mode:"before",c:{before:Array(12).fill(0),after:Array(12).fill(0)},t:{before:0,after:0}};
+  try{localStorage.removeItem(KEY)}catch(e){}
+  sync();toast("已清除");
+});
+
+sync();
+</script>
+</body>
+</html>
