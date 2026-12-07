@@ -27,7 +27,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
 .tile .emoji{font-size:25px}.tile b{font-size:13px}.tile small{font-size:10px;color:#52675e}.tile.start{background:#b7ddbd}.tile.event{background:#f8df9e}.tile.asset{background:#b9dce0}.tile.life{background:#f3c9b9}.tile.market{background:#d7c9ed}.tile.current{outline:4px solid var(--coral);transform:translateY(-3px)}
 .token{position:absolute;right:7px;top:5px;background:var(--navy);color:white;border-radius:99px;font-size:10px;padding:3px 6px}
 .board-note{text-align:center;font-size:12px;color:#5c7166;margin:12px 0 0}
-.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.dice-stage{display:flex;align-items:center;gap:13px;margin-top:14px;padding:12px 15px;background:#fff;border:2px solid #e5f0dc;border-radius:17px;box-shadow:0 4px 0 #c8dfc9}.dice-cube{width:58px;height:58px;flex:0 0 58px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,#fff0b1,#f6c45e);font-size:34px;box-shadow:0 4px 0 #d5a447}.dice-cube.rolling{animation:diceShake .16s linear infinite}.dice-info b{display:block;color:#246b58;font-size:16px}.dice-info small{display:block;color:#718078;margin-top:3px;font-size:11px}.dice-info .dice-number{font-size:22px;color:#e47b45}@keyframes diceShake{0%{transform:rotate(-12deg) translateY(-2px)}50%{transform:rotate(12deg) translateY(2px)}100%{transform:rotate(-12deg) translateY(-2px)}}.tile.moving{animation:tileHop .22s ease}@keyframes tileHop{50%{transform:translateY(-12px) scale(1.08);filter:brightness(1.12)}}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
 .btn{padding:11px 16px;border-radius:12px;background:var(--navy);color:white;font-weight:700;box-shadow:0 4px 0 #0e242b;transition:.15s}.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #0e242b}.btn.secondary{background:#e5efe6;color:var(--navy);box-shadow:0 4px 0 #c4d8c7}.btn.gold{background:#e7b85b;color:#493719;box-shadow:0 4px 0 #bd9140}.btn:disabled{opacity:.45;cursor:not-allowed}
 .progress{height:13px;background:#e6ece3;border-radius:99px;overflow:hidden;margin:9px 0}.progress>div{height:100%;background:linear-gradient(90deg,#65a77b,#e5bd61);width:0%;transition:width .4s}
 .ratio-line{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
@@ -65,6 +65,7 @@ body{background:radial-gradient(circle at 8% 8%,#fff5bd 0 4%,transparent 4.3%),l
  <main class="panel">
   <h3>🗺️ 家庭財富冒險地圖</h3>
   <div class="board-wrap"><div class="island-sky"><span class="sun">☀️</span><span class="cloud cloud-a">☁️</span><span class="cloud cloud-b">☁️</span><span class="island-sign">🏝️ 財富自由冒險島</span></div><div class="board" id="board"></div><div class="island-footer"><span>🌴 探索島嶼</span><span>🎲 擲骰前進</span><span>🏆 累積財富</span></div><p class="board-note">每走一步，都可能遇見新機會！每回合代表一個月。</p></div>
+  <div class="dice-stage" aria-live="polite"><div class="dice-cube" id="diceCube">🎲</div><div class="dice-info"><b id="diceResult">準備好開始冒險了嗎？</b><small id="diceHint">點擊下方按鈕，看看這次會前進幾格。</small></div></div>
   <div class="actions">
    <button class="btn gold" id="rollBtn" onclick="rollDice()">🎲 擲骰前進</button>
    <button class="btn secondary" id="endBtn" onclick="endTurn()" disabled>完成本回合 →</button>
@@ -89,7 +90,7 @@ body{background:radial-gradient(circle at 8% 8%,#fff5bd 0 4%,transparent 4.3%),l
 </div>
 <div class="modal" id="modal"><div class="dialog"><div class="tag" id="modalTag">事件卡</div><h2 id="modalTitle"></h2><p id="modalText"></p><div class="choices" id="choices"></div></div></div>
 <script>
-const initial={cash:300000,salary:45000,expenses:20000,debt:0,assets:[],turn:1,pos:0,streak:0,rolled:false,finished:false};
+const initial={cash:300000,salary:45000,expenses:20000,debt:0,assets:[],turn:1,pos:0,streak:0,rolled:false,animating:false,finished:false};
 let g={...initial,assets:[]};
 const money=n=>"$"+Math.round(n).toLocaleString("en-US");
 const assetDefs=[
@@ -111,12 +112,13 @@ function renderMarket(){document.getElementById("assetMarket").innerHTML=assetDe
 function render(){const assetValue=g.assets.reduce((s,a)=>s+a.cost,0),passive=g.assets.reduce((s,a)=>s+a.income,0),totalExpenses=g.expenses+(g.debt?Math.ceil(g.debt*.01):0),flow=g.salary+passive-totalExpenses,net=g.cash+assetValue-g.debt,ratio=totalExpenses?passive/totalExpenses*100:100;
  document.getElementById("cash").textContent=money(g.cash);document.getElementById("assets").textContent=money(assetValue);document.getElementById("debt").textContent=money(g.debt);document.getElementById("networth").textContent=money(net);document.getElementById("flow").textContent=money(flow);
  document.getElementById("salary").textContent=money(g.salary);document.getElementById("passive").textContent=money(passive);document.getElementById("expenses").textContent=money(totalExpenses);document.getElementById("ratioText").textContent=Math.round(ratio)+"%";document.getElementById("ratioBar").style.width=Math.min(100,ratio)+"%";document.getElementById("streak").textContent=g.streak+" / 2";document.getElementById("turnPill").textContent=`第 ${Math.min(g.turn,12)} / 12 回合`;
- document.getElementById("rollBtn").disabled=g.rolled||g.finished;document.getElementById("endBtn").disabled=!g.rolled||g.finished;renderBoard();renderMarket()}
+ document.getElementById("rollBtn").disabled=g.rolled||g.animating||g.finished;document.getElementById("endBtn").disabled=!g.rolled||g.animating||g.finished;renderBoard();renderMarket()}
 function log(msg){const el=document.getElementById("log");el.innerHTML=`<p>${msg}</p>`+el.innerHTML}
 function lesson(msg){document.getElementById("lesson").textContent=msg}
 function showModal(tag,title,text,options){document.getElementById("modalTag").textContent=tag;document.getElementById("modalTitle").textContent=title;document.getElementById("modalText").textContent=text;const c=document.getElementById("choices");c.innerHTML="";options.forEach(o=>{const b=document.createElement("button");b.className="choice";b.innerHTML=`<b>${o.label}</b><small>${o.sub||""}</small>`;b.onclick=()=>{closeModal();o.action();render()};c.appendChild(b)});document.getElementById("modal").classList.add("show")}
 function closeModal(){document.getElementById("modal").classList.remove("show")}
-function rollDice(){if(g.rolled||g.finished)return;let d=1+Math.floor(Math.random()*6);g.pos=(g.pos+d)%tiles.length;g.rolled=true;log(`🎲 擲出 ${d} 點，移動到「${tiles[g.pos].name}」。`);render();triggerTile(tiles[g.pos].type)}
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function rollDice(){if(g.rolled||g.animating||g.finished)return;g.animating=true;render();const cube=document.getElementById("diceCube"),result=document.getElementById("diceResult"),hint=document.getElementById("diceHint");cube.classList.add("rolling");result.textContent="骰子轉動中…";hint.textContent="準備看看這次的點數！";let d=1+Math.floor(Math.random()*6);for(let i=0;i<7;i++){cube.textContent=["⚀","⚁","⚂","⚃","⚄","⚅"][Math.floor(Math.random()*6)];await wait(95)}cube.classList.remove("rolling");cube.textContent=["⚀","⚁","⚂","⚃","⚄","⚅"][d-1];result.innerHTML=`本次擲出 <span class="dice-number">${d}</span> 點！`;hint.textContent=`從第 ${g.pos+1} 格出發，準備前進 ${d} 格。`;await wait(450);const start=g.pos;for(let step=1;step<=d;step++){g.pos=(start+step)%tiles.length;renderBoard();hint.textContent=`移動中：第 ${step} / ${d} 步，現在來到「${tiles[g.pos].name}」。`;const current=document.querySelector(".tile.current");if(current){current.classList.remove("moving");void current.offsetWidth;current.classList.add("moving")}await wait(260)}g.rolled=true;g.animating=false;hint.textContent=`抵達「${tiles[g.pos].name}」！即將開啟這一格的事件。`;log(`🎲 擲出 ${d} 點，從「${tiles[start].name}」前進到「${tiles[g.pos].name}」。`);render();await wait(350);triggerTile(tiles[g.pos].type)}
 function triggerTile(type){
  if(type==="start"){log("抵達起點！本月薪資會在回合結算時統一入帳，避免重複計算。");lesson("薪資是主動收入。把部分薪資留下來，才能逐步累積可產生收入的資產。");render();return}
  if(type==="asset"){showModal("資產機會","遇到資產市集！","你可以選擇先保留現金，或到下方市集購買資產。購買前先確認現金是否足夠。",[{label:"前往資產市集",sub:"關閉事件，自己選擇想買的資產",action:()=>lesson("買資產前，先看它能帶來多少淨現金流，以及需要多少本金。")},{label:"這次先不買",sub:"保留現金，等待下一次機會",action:()=>log("選擇保留現金。")}]);return}
@@ -135,7 +137,7 @@ function triggerTile(type){
 function buyAsset(id){if(g.finished)return;const a=assetDefs.find(x=>x.id===id);if(g.cash<a.cost){showModal("資金不足","目前現金不足",`購買 ${a.name} 需要 ${money(a.cost)}，目前現金 ${money(g.cash)}。`,[{label:"知道了",action:()=>{}}]);return}g.cash-=a.cost;g.assets.push({name:a.name,cost:a.cost,income:a.income});log(`購買 ${a.name}，投入 ${money(a.cost)}，每月非工資收入增加 ${money(a.income)}。`);lesson("資產的重點不只在價格，也要看它能否持續帶來收入，以及收入是否足以承擔風險。");render()}
 function endTurn(){if(!g.rolled||g.finished)return;const passive=g.assets.reduce((s,a)=>s+a.income,0),expenses=g.expenses+(g.debt?Math.ceil(g.debt*.01):0),netFlow=g.salary+passive-expenses;g.cash+=netFlow;const ok=passive>=expenses;g.streak=ok?g.streak+1:0;log(`第 ${g.turn} 回合結算：薪資 ${money(g.salary)}＋非工資收入 ${money(passive)}－支出 ${money(expenses)}＝${money(netFlow)}。${ok?"非工資收入已覆蓋支出！":"尚未達成財務自由。"}`);
  if(g.streak>=2){g.finished=true;render();showModal("🏆 挑戰成功","歡迎登上財富自由島！",`你已連續 2 回合讓非工資收入覆蓋每月支出。每月非工資收入 ${money(passive)}，每月支出 ${money(expenses)}。現實生活還要考慮收入穩定性、稅務、通膨與緊急預備金。`,[{label:"再玩一局",sub:"重新規劃家庭財務",action:resetGame}]);return}
- g.turn++;g.rolled=false;if(g.turn>12){g.finished=true;render();showModal("本局結束","完成 12 個月的家庭財務挑戰",`你的每月非工資收入為 ${money(passive)}，每月支出為 ${money(expenses)}。${ok?"本回合達標，但尚未連續達標。":"再想想如何增加非工資收入或調整支出。"}`,[{label:"再挑戰一次",action:resetGame}]);return}g.pos=0;render();lesson("每回合結束時，先檢查現金流，再決定下一步。財務自由是一段持續調整的過程。")}
+ g.turn++;g.rolled=false;if(g.turn>12){g.finished=true;render();showModal("本局結束","完成 12 個月的家庭財務挑戰",`你的每月非工資收入為 ${money(passive)}，每月支出為 ${money(expenses)}。${ok?"本回合達標，但尚未連續達標。":"再想想如何增加非工資收入或調整支出。"}`,[{label:"再挑戰一次",action:resetGame}]);return}render();lesson("棋子會保留在目前位置，下一回合從這裡繼續前進。每回合結束時，先檢查現金流，再決定下一步。財務自由是一段持續調整的過程。")}
 function resetGame(){g={...initial,assets:[]};document.getElementById("log").innerHTML="<p>新的一局開始！試著讓非工資收入逐步追上家庭總支出。</p>";lesson("收入不等於財富。試著把一部分收入轉換成能持續產生現金流的資產。");render()}
 render();
 </script>
