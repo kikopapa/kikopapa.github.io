@@ -9,7 +9,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;-webkit-user-select:none;user-select:none}
 .app{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;padding:16px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));max-width:1200px;margin:0 auto;min-height:100%;align-items:start}
-#stage{width:100%;aspect-ratio:1;max-height:calc(100vh - 32px);margin:0 auto;border-radius:6px;overflow:hidden;box-shadow:0 8px 30px #0008}
+#stage{width:min(100%,calc(100vh - 32px));width:min(100%,calc(100dvh - 32px));aspect-ratio:1;margin:0 auto;border-radius:6px;overflow:hidden;box-shadow:0 8px 30px #0008}
 canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:12px}
 h1{font-size:18px;margin:0;font-weight:700;letter-spacing:.04em}
@@ -33,7 +33,7 @@ footer a{color:var(--acc);text-decoration:none;border-bottom:1px solid transpare
 footer a:hover,footer a:focus-visible{border-bottom-color:var(--acc);outline:none}
 #msg{font-size:13px;color:var(--danger);min-height:18px}
 .hint{font-size:12px;color:var(--mute)}
-@media (max-width:860px){.app{grid-template-columns:1fr;padding:10px}#stage{max-height:none}}
+@media (max-width:860px){.app{grid-template-columns:1fr;padding:10px}#stage{width:100%}}
 </style>
 </head>
 <body>
@@ -70,7 +70,8 @@ footer a:hover,footer a:focus-visible{border-bottom-color:var(--acc);outline:non
     </div>
     <div class="row">
       <button id="reset" class="warn">清空棋盤</button>
-      <button id="export">匯出 SGF</button>
+      <button id="export" title="下載 .sgf 檔">下載 SGF</button>
+      <button id="copy">複製 SGF</button>
     </div>
     <details id="io">
       <summary style="cursor:pointer;min-height:36px;display:flex;align-items:center">匯入 SGF</summary>
@@ -145,7 +146,7 @@ function replay(n) {
 const nextColor = () => cur > 0 ? 3 - moves[cur - 1].c : (+meta.HA >= 2 ? 2 : 1);
 
 /* ---------- 變化樹與操作 ---------- */
-const mkNode = (parent, m) => ({ ...m, parent, kids: [], sel: 0, marks: {}, comment: '' });
+const mkNode = (parent, m) => ({ ...m, parent, kids: [], sel: 0, marks: {}, comment: '', extra: {} });
 root = curNode = mkNode(null, {});
 function sync() {   // 以 curNode 為準：祖先 + 沿著各層選定分支延伸到底，組成目前顯示的手順
   const anc = [];
@@ -171,7 +172,7 @@ function undo() {   // 刪除目前這手（含其後續變化）
 }
 function go(n) { n = Math.max(0, Math.min(moves.length, n)); curNode = n ? moves[n - 1] : root; msg(''); render(); }
 function reset() { setup = []; meta = {}; root = curNode = mkNode(null, {}); msg(''); render(); }
-function msg(t) { $('msg').textContent = t; }
+function msg(t, ok) { const el = $('msg'); el.textContent = t; el.style.color = ok ? 'var(--acc)' : ''; }
 
 /* ---------- 勢力圖：Bouzy 膨脹 / 侵蝕 ---------- */
 const DIL = 5, ERO = 21;   // 19 路常用參數；調大 DIL 勢力範圍更廣，調大 ERO 邊界更保守
@@ -253,7 +254,7 @@ function parseSGF(s) {
           ws();
           while (s[i] === '[') {
             i++; let v = '';
-            while (i < s.length && s[i] !== ']') { if (s[i] === '\\') i++; v += s[i++]; }
+            while (i < s.length && s[i] !== ']') { if (s[i] === '\\') { i++; if (s[i] === '\r' && s[i + 1] === '\n') i++; if (s[i] === '\n') { i++; continue; } } v += s[i++]; }
             i++; (node[id] = node[id] || []).push(v); ws();
           }
         }
@@ -283,19 +284,23 @@ function load(text) {
     const rt = mkNode(null, {}), ns = [], m = {};
     ['PB', 'PW', 'BR', 'WR', 'RE', 'KM', 'HA', 'DT', 'GN', 'PC'].forEach(k => { if (r0[k]) m[k] = r0[k][0]; });
     [['AB', 1], ['AW', 2]].forEach(([k, c]) => (r0[k] || []).forEach(v => expand(v).forEach(([x, y]) => { if (x < N && y < N) ns.push({ x, y, c }); })));
-    const readProps = (node, n) => {
+    const KNOWN = new Set(['B', 'W', 'C', 'TR', 'CR', 'MA', 'ST', 'LB']);
+    const ROOTKEYS = new Set(['AB', 'AW', 'SZ', 'GM', 'FF', 'CA', 'PB', 'PW', 'BR', 'WR', 'RE', 'KM', 'HA', 'DT', 'GN', 'PC']);
+    const readProps = (node, n, isRoot) => {
       if (node.C) n.comment = node.C.join('\n');
-      [['TR', 'T'], ['CR', 'C'], ['MA', 'X'], ['ST', 'S']].forEach(([k, t]) => (node[k] || []).forEach(v => expand(v).forEach(([x, y]) => { if (x < N && y < N) n.marks[y * N + x] = { t }; })));
-      (node.LB || []).forEach(v => { const p = pt(v), s = v.slice(3); if (p && p[0] < N && p[1] < N && s) n.marks[p[1] * N + p[0]] = { t: 'L', s }; });
+      [['TR', 'T'], ['CR', 'C'], ['MA', 'X']].forEach(([k, t]) => (node[k] || []).forEach(v => expand(v).forEach(([x, y]) => { if (x < N && y < N) n.marks[y * N + x] = { t }; })));
+      (node.ST || []).forEach(v => { if (/^[a-s]{2}$/.test(v)) n.marks[(v.charCodeAt(1) - 97) * N + v.charCodeAt(0) - 97] = { t: 'S' }; });   // 舊版匯出的星號
+      (node.LB || []).forEach(v => { const p = pt(v), s = v.slice(3); if (p && p[0] < N && p[1] < N && s) n.marks[p[1] * N + p[0]] = s === '★' ? { t: 'S' } : { t: 'L', s }; });
+      Object.keys(node).forEach(k => { if (!KNOWN.has(k) && !(isRoot && ROOTKEYS.has(k))) n.extra[k] = node[k]; });   // 其他屬性原樣保留，匯出不遺失
     };
     const attach = (par, seq) => {   // 遞迴建立完整變化樹
       let n = par;
       seq.nodes.forEach(node => {
         const k = node.B ? 1 : node.W ? 2 : 0;
-        if (!k) { readProps(node, n); return; }
+        if (!k) { readProps(node, n, n === rt); return; }
         const p = pt(node[k === 1 ? 'B' : 'W'][0]);
         const ch = mkNode(n, !p || p[0] >= N || p[1] >= N ? { c: k, pass: true } : { c: k, x: p[0], y: p[1] });
-        n.kids.push(ch); readProps(node, ch); n = ch;
+        n.kids.push(ch); readProps(node, ch, false); n = ch;
       });
       seq.kids.forEach(sub => attach(n, sub));
     };
@@ -310,15 +315,17 @@ function exportSGF() {
   const props = n => {
     let o = '';
     if (n.c) o += (n.c === 1 ? 'B' : 'W') + '[' + (n.pass ? '' : co(n.y * N + n.x)) + ']';
-    [['T', 'TR'], ['C', 'CR'], ['X', 'MA'], ['S', 'ST']].forEach(([t, k]) => { const ps = Object.keys(n.marks).filter(p => n.marks[p].t === t); if (ps.length) o += k + ps.map(p => '[' + co(+p) + ']').join(''); });
-    const lb = Object.keys(n.marks).filter(p => n.marks[p].t === 'L');
-    if (lb.length) o += 'LB' + lb.map(p => '[' + co(+p) + ':' + esc(n.marks[p].s) + ']').join('');
+    [['T', 'TR'], ['C', 'CR'], ['X', 'MA']].forEach(([t, k]) => { const ps = Object.keys(n.marks).filter(p => n.marks[p].t === t); if (ps.length) o += k + ps.map(p => '[' + co(+p) + ']').join(''); });
+    const lb = Object.keys(n.marks).filter(p => n.marks[p].t === 'L' || n.marks[p].t === 'S');
+    if (lb.length) o += 'LB' + lb.map(p => '[' + co(+p) + ':' + esc(n.marks[p].t === 'S' ? '★' : n.marks[p].s) + ']').join('');
+    Object.keys(n.extra).forEach(k => { o += k + n.extra[k].map(v => '[' + esc(v) + ']').join(''); });
     if (n.comment) o += 'C[' + esc(n.comment) + ']';
     return o;
   };
   const ser = n => { let o = ';' + props(n); if (n.kids.length === 1) o += ser(n.kids[0]); else n.kids.forEach(k => o += '(' + ser(k) + ')'); return o; };
-  let h = 'GM[1]FF[4]CA[UTF-8]SZ[19]';
+  let h = 'GM[1]FF[4]CA[UTF-8]SZ[19]' + (root.extra.AP ? '' : 'AP[go-sgf-recorder:kikopapa.com]');
   ['PB', 'PW', 'BR', 'WR', 'RE', 'KM', 'HA', 'DT', 'GN', 'PC'].forEach(k => { if (meta[k]) h += k + '[' + esc(meta[k]) + ']'; });
+  if (!meta.DT) h += 'DT[' + new Date().toLocaleDateString('sv-SE') + ']';
   const ab = setup.filter(q => q.c === 1), aw = setup.filter(q => q.c === 2);
   if (ab.length) h += 'AB' + ab.map(q => '[' + co(q.y * N + q.x) + ']').join('');
   if (aw.length) h += 'AW' + aw.map(q => '[' + co(q.y * N + q.x) + ']').join('');
@@ -435,8 +442,32 @@ $('inf').onclick = () => { showInf = !showInf; render(); };
 document.querySelectorAll('#tools button').forEach(b => b.onclick = () => { tool = b.dataset.t; hover = null; render(); });
 $('cmt').oninput = e => { curNode.comment = e.target.value; };
 $('load').onclick = () => load($('sgf').value);
-$('export').onclick = () => { $('sgf').value = exportSGF(); $('io').open = true; $('sgf').select(); };
-$('file').onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { $('sgf').value = r.result; load(r.result); }; r.readAsText(f); e.target.value = ''; };
+const sgfOut = () => { const t = exportSGF(); $('sgf').value = t; $('io').open = true; return t; };
+$('export').onclick = () => {
+  const t = sgfOut(), d = new Date(), z = n => String(n).padStart(2, '0'), a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([t], { type: 'application/x-go-sgf' }));
+  a.download = `go-${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}.sgf`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  msg('已下載 .sgf，內容同時顯示在「匯入 SGF」文字框', true);
+};
+$('copy').onclick = async () => {
+  const t = sgfOut();
+  try { await navigator.clipboard.writeText(t); }
+  catch { const ta = $('sgf'); ta.focus(); ta.setSelectionRange(0, t.length); document.execCommand('copy'); }
+  msg('已複製 SGF 到剪貼簿', true);
+};
+$('file').onchange = e => {   // 依編碼讀檔：優先 UTF-8，失敗時依 CA[] 或 GBK / Big5 解碼
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    const u8 = new Uint8Array(r.result), dec = (enc, fatal) => new TextDecoder(enc, { fatal }).decode(u8);
+    let t;
+    try { t = dec('utf-8', true); }
+    catch { const ca = /CA\[([^\]]*)\]/i.exec(dec('windows-1252', false)); try { t = dec((ca ? ca[1] : 'gbk').trim().toLowerCase(), false); } catch { t = dec('gbk', false); } }
+    $('sgf').value = t; load(t);
+  };
+  r.readAsArrayBuffer(f); e.target.value = '';
+};
 document.addEventListener('keydown', e => {
   if (/TEXTAREA|INPUT/.test(e.target.tagName)) return;
   if (e.key === 'ArrowLeft') go(cur - 1); else if (e.key === 'ArrowRight') go(cur + 1);
