@@ -3,150 +3,277 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>財富自由島｜親子財商桌遊 V1.1</title>
+<title>財富自由島｜親子財商桌遊 V1.7</title>
 <style>
-:root{--navy:#17313b;--green:#4c8969;--mint:#dcefe2;--gold:#e7b85b;--cream:#fff8e9;--ink:#263b3b;--muted:#71817a;--coral:#e98770;--shadow:0 14px 35px #18343a20}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#dff0e6,#f8f2df 55%,#e9f0df);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;color:var(--ink)}
-button{font:inherit;cursor:pointer;border:0}.app{max-width:1240px;margin:auto;padding:18px}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
-.brand{display:flex;align-items:center;gap:10px}.logo{width:46px;height:46px;border-radius:15px;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:25px;box-shadow:0 5px 0 #10242b}
-.brand h1{font-size:20px;margin:0;color:var(--navy)}.brand small{color:var(--muted)}
-.pill{background:#fff9;border:1px solid #d8e4d7;border-radius:99px;padding:8px 13px;font-size:13px;color:#52675e}
-.hero{background:linear-gradient(120deg,#18333c,#2f6256);border-radius:25px;padding:24px;color:white;box-shadow:var(--shadow);position:relative;overflow:hidden}
-.hero:after{content:"";position:absolute;right:-25px;top:-70px;width:260px;height:260px;border-radius:50%;background:#ffffff0d;box-shadow:0 0 0 35px #ffffff08,0 0 0 75px #ffffff05}
-.hero h2{margin:0 0 7px;font-size:clamp(24px,4vw,36px);position:relative;z-index:1}.hero p{margin:0;color:#d6e6dc;max-width:680px;line-height:1.7;position:relative;z-index:1}
-.goal{display:flex;gap:10px;align-items:center;margin-top:18px;position:relative;z-index:1;flex-wrap:wrap}.goal strong{color:#ffe09a;font-size:20px}
-.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:14px 0}
-.stat{background:#fff;border:1px solid #e1e8dc;border-radius:17px;padding:13px;box-shadow:0 5px 15px #233a3010}.stat span{display:block;color:var(--muted);font-size:12px}.stat b{font-size:clamp(16px,2vw,22px);display:block;margin-top:4px;color:var(--navy)}
-.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,.85fr);gap:14px}
-.panel{background:#ffffffdc;border:1px solid #e0e8dc;border-radius:22px;padding:17px;box-shadow:var(--shadow)}
-.panel h3{margin:0 0 12px;color:var(--navy);font-size:17px}
-.board-wrap{background:linear-gradient(135deg,#d4e8d7,#f3e8c9);border-radius:18px;padding:14px;overflow:hidden}
-.board{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;max-width:680px;margin:auto}
-.tile{min-height:104px;border-radius:16px;padding:10px 8px;position:relative;text-align:center;border:1px solid #ffffffaa;box-shadow:0 5px 0 #24443824,0 8px 14px #24443812;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#29423b}
-.tile .emoji{font-size:25px}.tile b{font-size:13px}.tile small{font-size:10px;color:#52675e}.tile.start{background:#b7ddbd}.tile.event{background:#f8df9e}.tile.asset{background:#b9dce0}.tile.life{background:#f3c9b9}.tile.market{background:#d7c9ed}.tile.current{outline:4px solid var(--coral);transform:translateY(-3px)}
-.token{position:absolute;right:7px;top:5px;background:var(--navy);color:white;border-radius:99px;font-size:10px;padding:3px 6px}
-.board-note{text-align:center;font-size:12px;color:#5c7166;margin:12px 0 0}
-.dice-stage{display:flex;align-items:center;gap:13px;margin-top:14px;padding:12px 15px;background:#fff;border:2px solid #e5f0dc;border-radius:17px;box-shadow:0 4px 0 #c8dfc9}.dice-cube{width:58px;height:58px;flex:0 0 58px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,#fff0b1,#f6c45e);font-size:34px;box-shadow:0 4px 0 #d5a447}.dice-cube.rolling{animation:diceShake .16s linear infinite}.dice-info b{display:block;color:#246b58;font-size:16px}.dice-info small{display:block;color:#718078;margin-top:3px;font-size:11px}.dice-info .dice-number{font-size:22px;color:#e47b45}@keyframes diceShake{0%{transform:rotate(-12deg) translateY(-2px)}50%{transform:rotate(12deg) translateY(2px)}100%{transform:rotate(-12deg) translateY(-2px)}}.tile.moving{animation:tileHop .22s ease}@keyframes tileHop{50%{transform:translateY(-12px) scale(1.08);filter:brightness(1.12)}}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
-.btn{padding:11px 16px;border-radius:12px;background:var(--navy);color:white;font-weight:700;box-shadow:0 4px 0 #0e242b;transition:.15s}.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #0e242b}.btn.secondary{background:#e5efe6;color:var(--navy);box-shadow:0 4px 0 #c4d8c7}.btn.gold{background:#e7b85b;color:#493719;box-shadow:0 4px 0 #bd9140}.btn:disabled{opacity:.45;cursor:not-allowed}
-.progress{height:13px;background:#e6ece3;border-radius:99px;overflow:hidden;margin:9px 0}.progress>div{height:100%;background:linear-gradient(90deg,#65a77b,#e5bd61);width:0%;transition:width .4s}
-.ratio-line{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
-.mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:13px}.mini{background:#f5f7ef;border-radius:12px;padding:10px}.mini span{font-size:11px;color:var(--muted);display:block}.mini b{font-size:15px}
-.log{max-height:180px;overflow:auto;font-size:12px;line-height:1.6;color:#53665c;background:#f7f8f1;border-radius:12px;padding:10px}.log p{margin:3px 0;border-bottom:1px dashed #dce5d9;padding-bottom:4px}
-.cards{display:grid;grid-template-columns:1fr 1fr;gap:9px}.asset-card{background:#f7f7ef;border:1px solid #e2e8dc;border-radius:14px;padding:11px}.asset-card b{font-size:13px}.asset-card p{font-size:11px;color:#66766d;margin:5px 0}.asset-card button{width:100%;padding:8px;border-radius:9px;background:#dcefe2;color:#24523b;font-size:12px;font-weight:700}
-.modal{position:fixed;inset:0;background:#10272dcc;display:none;align-items:center;justify-content:center;padding:18px;z-index:10}.modal.show{display:flex}.dialog{width:min(520px,100%);background:var(--cream);border-radius:23px;padding:22px;box-shadow:0 20px 60px #0005}.dialog .tag{font-size:11px;font-weight:800;color:#8b6930;letter-spacing:.08em}.dialog h2{margin:8px 0;font-size:23px;color:var(--navy)}.dialog p{line-height:1.7;color:#56665e}.choices{display:grid;gap:9px;margin-top:16px}.choice{padding:12px 14px;text-align:left;border-radius:12px;background:#fff;border:1px solid #dfe7d9;color:#30453c}.choice:hover{border-color:#73a582;background:#f0f7ef}.choice b{display:block}.choice small{color:#718078}
-footer{text-align:center;color:#728078;font-size:11px;padding:20px 5px}
+:root{--navy:#17313b;--ink:#263b3b;--muted:#6b7d74;--green:#176b62}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 8% 8%,#fff5bd 0 4%,transparent 4.3%),linear-gradient(180deg,#aee5ed,#d8f1dc 34%,#f7edce);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;color:var(--ink)}
+button{font:inherit;cursor:pointer;border:0}
+.app{max-width:1320px;margin:auto;padding:20px}
+header,.brand{display:flex;align-items:center;gap:10px}header{justify-content:space-between;margin-bottom:14px}
+.logo{width:46px;height:46px;border-radius:15px;background:linear-gradient(145deg,#ffca59,#f08a54);display:grid;place-items:center;font-size:25px;box-shadow:0 5px 0 #c66b42;transform:rotate(-5deg)}
+h1{font-size:23px;margin:0;color:var(--navy)}small{color:var(--muted)}
+.pill{background:#fff;color:#52675e;border-radius:99px;padding:8px 13px;font-size:13px;box-shadow:0 4px 0 #b9d8c9}
+.hero{background:linear-gradient(115deg,#168b83,#31a88d 48%,#65bd79);border:4px solid #ffffffb8;border-radius:30px;padding:25px 28px;color:#fff;box-shadow:0 9px 0 #287b68}
+.hero h2{margin:0 0 7px;font-size:clamp(25px,4vw,39px);text-shadow:0 3px 0 #176b5c}.hero p{max-width:680px;line-height:1.7;margin:0 0 16px}
+.goal{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.goal strong{background:#ffe18b;color:#68491c;padding:7px 12px;border-radius:12px}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:22px 0 18px}
+.stat,.mini{background:#fff;border-radius:18px;padding:12px;box-shadow:0 5px 0 #b9d9c8}.stat span,.mini span{display:block;color:var(--muted);font-size:12px}.stat b,.mini b{display:block;color:var(--green);margin-top:4px}.stat b{font-size:clamp(16px,2vw,22px)}
+.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,.85fr);gap:17px;align-items:start}
+.panel{background:#fffef8;border-radius:25px;padding:18px;box-shadow:0 7px 0 #c2dcca}.panel h3{margin:0 0 12px;color:var(--navy);font-size:18px}
+aside{display:grid;gap:17px}
+.board-wrap{padding:14px;border-radius:24px;background:linear-gradient(180deg,#9ee0e9,#d7edb5 30%,#8fc77b);text-align:center}
+.sign{display:inline-block;background:#fff9d9;color:#4f7446;border-radius:99px;padding:7px 16px;font-weight:900;margin-bottom:12px}
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;max-width:720px;margin:auto;padding:12px;border-radius:24px;background:#72b96d;border:4px solid #d7f0bd}
+.tile{min-height:108px;border:3px solid #fff;border-radius:19px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;box-shadow:0 6px 0 #477f4a}
+.tile .emoji{font-size:32px}.tile b{font-size:14px}.tile small{font-size:10px}
+.start,.event{background:#f8d980}.asset{background:#a5ddd5}.life{background:#f8c2a9}.market{background:#d0bdf0}
+.tile.current{outline:4px solid #ff7c56;outline-offset:2px;transform:translateY(-5px)}
+.token{position:absolute;top:-12px;background:#ff704f;color:#fff;border:2px solid #fff;border-radius:99px;font-size:10px;padding:3px 8px;white-space:nowrap}
+.dice-stage{display:flex;align-items:center;gap:13px;margin-top:18px;padding:12px 15px;background:#fff;border-radius:17px;box-shadow:0 4px 0 #c8dfc9}
+.dice{width:58px;height:58px;flex:none;display:grid;place-items:center;border-radius:15px;background:#f9d476;font-size:34px}.dice.rolling{animation:shake .16s linear infinite}@keyframes shake{50%{transform:rotate(12deg)}}
+.dice-stage b,.dice-stage small{display:block}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0 20px}
+.btn{display:inline-block;padding:12px 17px;border-radius:15px;background:var(--navy);color:#fff;font-weight:800;box-shadow:0 5px 0 #0e5b50;text-decoration:none;text-align:center}
+.btn.gold{background:#f8c960;color:#493719;box-shadow:0 5px 0 #c58b32}.btn.secondary{background:#fff;color:#236b5d;box-shadow:0 5px 0 #b9d8c6}.btn:disabled{opacity:.45;cursor:not-allowed}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.asset-card{padding:14px;border-radius:19px;background:#eef7e4;box-shadow:0 5px 0 #c3ddbd}.asset-card p{font-size:12px;line-height:1.65;margin:6px 0 10px}.asset-card button{width:100%;padding:10px;border-radius:12px;background:#3f9d70;color:#fff;font-weight:900}
+.progress{height:15px;background:#dcebd7;border-radius:99px;overflow:hidden;margin:9px 0}.progress div{height:100%;width:0;background:linear-gradient(90deg,#42b77e,#f5c44f);transition:width .4s}
+.row{display:flex;justify-content:space-between;font-size:13px}
+.mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:13px}
+.note{font-size:12px;line-height:1.7;color:var(--muted)}
+.log{max-height:170px;overflow:auto;font-size:12px;line-height:1.6}.log p{margin:3px 0;border-bottom:1px dashed #dce5d9;padding-bottom:4px}
+footer{margin-top:28px;background:#fffef8;border-radius:25px;padding:22px 18px;text-align:center;box-shadow:0 7px 0 #c2dcca}
+footer h3{margin:0 0 14px;color:var(--navy);font-size:17px}
+.foot-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.credit{border-top:1px solid #dfe9da;margin-top:20px;padding-top:14px;font-size:12px;line-height:1.9;color:var(--muted)}.credit a{color:var(--green);font-weight:700}
+#shareMsg{font-size:12px;margin:12px 0 0;word-break:break-all;user-select:all}
+.modal{position:fixed;inset:0;background:#10272dcc;display:none;align-items:center;justify-content:center;padding:18px;z-index:10}.modal.show{display:flex}
+.dialog{width:min(520px,100%);max-height:90vh;overflow:auto;background:#fff8e9;border-radius:28px;padding:22px}.dialog h2{margin:8px 0;color:var(--navy)}.dialog p{line-height:1.7}
+.choices{display:grid;gap:9px}.choice{padding:12px 14px;text-align:left;border-radius:15px;background:#fff;border:2px solid #e4eddb;word-break:break-all}.choice b,.choice small{display:block}
+.modal.broke{background:#2b1518ee}.modal.broke .dialog{background:#f1eded;border:5px solid #b94a48;text-align:center}.modal.broke h2{color:#a53432;font-size:30px}.modal.broke .choice{text-align:center}
+.confetti{position:fixed;top:-20px;width:10px;height:16px;z-index:20;pointer-events:none}
+#streakHint{margin:16px 0 0;padding:10px 12px;border-radius:12px;background:#fff3c4;color:#68491c;font-size:13px;font-weight:700;line-height:1.6}
+.mascot{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #e2f0d8;border-radius:17px;padding:10px;margin-bottom:13px;box-shadow:0 4px 0 #d8e8cf}.mascot>span:first-child{font-size:36px}.mascot b,.mascot small{display:block}.mascot b{color:#286b56;font-size:14px}.mascot small{font-size:11px;margin-top:3px}.sparkle{margin-left:auto;font-size:22px}
+:focus-visible{outline:3px solid #ff7c56}
 @media(max-width:850px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:520px){.app{padding:11px}.stats{grid-template-columns:repeat(2,1fr)}.board{gap:6px}.tile{min-height:85px;padding:7px 3px}.tile .emoji{font-size:21px}.tile b{font-size:11px}.tile small{font-size:9px}.hero{padding:19px}.panel{padding:13px}}
-
-/* V1.1 playful island makeover */
-body{background:radial-gradient(circle at 8% 8%,#fff5bd 0 4%,transparent 4.3%),linear-gradient(180deg,#aee5ed 0%,#d8f1dc 34%,#f7edce 100%)}.app{max-width:1320px;padding:20px}.logo{background:linear-gradient(145deg,#ffca59,#f08a54);box-shadow:0 5px 0 #c66b42;transform:rotate(-5deg)}.brand h1{font-size:23px;letter-spacing:.04em}.pill{background:#fff;border:2px solid #fff;box-shadow:0 4px 0 #b9d8c9}.hero{background:linear-gradient(115deg,#168b83,#31a88d 48%,#65bd79);border:4px solid #ffffffb8;border-radius:30px;padding:25px 28px;box-shadow:0 9px 0 #287b68,0 18px 35px #286d5b30}.hero:before{content:"🌴　🏡　⛵";position:absolute;right:5%;bottom:8px;font-size:clamp(35px,6vw,70px);opacity:.9;filter:drop-shadow(0 5px 2px #175e5140)}.hero h2{font-size:clamp(25px,4vw,39px);text-shadow:0 3px 0 #176b5c}.goal strong{background:#ffe18b;color:#68491c;padding:7px 12px;border-radius:12px;box-shadow:0 4px 0 #d7a94c}.stats{gap:12px}.stat{border:2px solid #fff;border-radius:20px;box-shadow:0 6px 0 #b9d9c8,0 10px 20px #315c4714;transition:transform .18s}.stat:hover{transform:translateY(-4px)}.stat b{color:#176b62}.layout{gap:17px}.panel{border:2px solid #fff;border-radius:25px;box-shadow:0 7px 0 #c2dcca,0 14px 25px #315c4718;padding:18px}.panel h3{font-size:18px}.board-wrap{position:relative;isolation:isolate;overflow:hidden;padding:14px;border:3px solid #fff;border-radius:24px;background:radial-gradient(ellipse at 50% 70%,#6dbb75 0 28%,transparent 29%),radial-gradient(ellipse at 50% 73%,#a8d987 0 42%,transparent 43%),linear-gradient(180deg,#9ee0e9 0%,#c7edf0 44%,#d7edb5 45%,#8fc77b 100%);box-shadow:inset 0 -10px 0 #69a967,0 7px 0 #9bc7a5}.island-sky{height:76px;position:relative;display:flex;align-items:flex-start;justify-content:center}.sun{position:absolute;left:5%;top:-5px;font-size:39px;animation:sunbob 3s ease-in-out infinite}.cloud{position:absolute;font-size:32px;opacity:.85;animation:cloudfloat 7s ease-in-out infinite}.cloud-a{left:27%;top:4px}.cloud-b{right:18%;top:19px;animation-delay:-3s}.island-sign{position:relative;z-index:1;background:#fff9d9;color:#4f7446;border:2px solid #fff;border-radius:99px;padding:7px 16px;font-weight:900;box-shadow:0 4px 0 #a4c77e}.board{position:relative;z-index:1;max-width:720px;gap:11px;padding:12px;border-radius:24px;background:#72b96d;border:4px solid #d7f0bd;box-shadow:0 9px 0 #4d9658,0 14px 20px #2f674b30}.tile{min-height:112px;border:3px solid #fff;border-radius:19px;box-shadow:0 6px 0 #477f4a,0 9px 12px #285a3b28;transition:transform .18s,filter .18s;overflow:visible}.tile:hover{transform:translateY(-5px) scale(1.025);filter:saturate(1.12)}.tile .emoji{font-size:34px;filter:drop-shadow(0 3px 1px #3a604433)}.tile b{font-size:14px;font-weight:900}.tile small{font-size:10px;font-weight:700}.tile.start{background:linear-gradient(145deg,#fff3a9,#f8d36c)}.tile.event{background:linear-gradient(145deg,#fff0b6,#f6c76e)}.tile.asset{background:linear-gradient(145deg,#c8f0ed,#78c9bd)}.tile.life{background:linear-gradient(145deg,#ffe0cb,#f3a98c)}.tile.market{background:linear-gradient(145deg,#e8d9ff,#bba2e9)}.tile.current{outline:4px solid #ff7c56;outline-offset:2px;transform:translateY(-7px) scale(1.04);z-index:2}.token{right:50%;transform:translateX(50%);top:-12px;background:#ff704f;border:2px solid white;padding:4px 9px;font-weight:900;white-space:nowrap;box-shadow:0 3px 0 #c34f39}.island-footer{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:13px 0}.island-footer span{background:#fff9d9;border:2px solid #fff;border-radius:99px;padding:5px 11px;color:#527746;font-size:11px;font-weight:900;box-shadow:0 3px 0 #a8c98d}.board-note{color:#37694b;font-weight:700}.btn{border-radius:15px;padding:12px 17px;box-shadow:0 5px 0 #0e5b50}.btn.gold{background:linear-gradient(180deg,#ffe28a,#f5b84d);box-shadow:0 5px 0 #c58b32}.btn.secondary{background:#fff;color:#236b5d;box-shadow:0 5px 0 #b9d8c6}.asset-card{position:relative;overflow:hidden;min-height:170px;padding:14px;border:2px solid #fff;border-radius:19px;background:linear-gradient(145deg,#fffdf2,#e9f5df);box-shadow:0 5px 0 #c3ddbd;transition:transform .18s}.asset-card:before{content:"";position:absolute;width:90px;height:90px;right:-24px;top:-25px;border-radius:50%;background:#d5edc9}.asset-card:hover{transform:translateY(-5px)}.asset-card b{position:relative;color:#285b4c}.asset-card p{position:relative;font-size:12px;line-height:1.65}.asset-card button{position:relative;background:linear-gradient(180deg,#72c99a,#45a979);color:#fff;border-radius:12px;box-shadow:0 4px 0 #32875d;padding:10px;font-weight:900}.dashboard-panel{background:linear-gradient(160deg,#fffef6,#edf8e8)}.dashboard-mascot{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #e2f0d8;border-radius:17px;padding:10px;margin-bottom:13px;box-shadow:0 4px 0 #d8e8cf}.dashboard-mascot>span:first-child{font-size:36px}.dashboard-mascot b,.dashboard-mascot small{display:block}.dashboard-mascot b{color:#286b56;font-size:14px}.dashboard-mascot small{color:#718579;font-size:10px;margin-top:3px}.sparkle{margin-left:auto;font-size:22px}.mini{background:#fff;border:2px solid #e5efdc;border-radius:15px;padding:11px}.mini b{display:block;color:#27745d;margin-top:4px}.progress{height:17px;background:#dcebd7;border:2px solid white}.progress>div{background:linear-gradient(90deg,#42b77e,#f5c44f);border-radius:99px}.log{background:#fff;border:2px solid #e8efdf;max-height:160px}.lesson-panel{background:linear-gradient(145deg,#fff8df,#fff)}.dialog{border:4px solid #fff;border-radius:28px;box-shadow:0 9px 0 #c5d6b5,0 25px 60px #0004}.choice{border:2px solid #e4eddb;border-radius:15px}@keyframes sunbob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}@keyframes cloudfloat{0%,100%{transform:translateX(0)}50%{transform:translateX(12px)}}@media(max-width:850px){.island-sky{height:65px}.tile{min-height:98px}}@media(max-width:520px){.app{padding:10px}.hero{padding:20px}.hero:before{right:0;bottom:2px;font-size:35px;opacity:.65}.stats{gap:9px}.stat{padding:11px;border-radius:16px}.board-wrap{padding:9px}.island-sky{height:58px}.sun{font-size:29px}.cloud{font-size:23px}.board{gap:6px;padding:8px;border-width:3px}.tile{min-height:88px;border-radius:14px;padding:6px 3px}.tile .emoji{font-size:25px}.tile b{font-size:11px}.tile small{font-size:9px}.asset-card{min-height:158px;padding:10px}.asset-card b{font-size:12px}}
+@media(max-width:520px){.app{padding:10px}.stats{grid-template-columns:1fr 1fr}.panel{padding:12px}.board-wrap{padding:8px}.board{gap:6px;padding:7px}.tile{min-height:88px}.tile .emoji{font-size:24px}.tile b{font-size:11px}.tile small{font-size:9px}.foot-actions{flex-direction:column}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="app">
 <header>
- <div class="brand"><div class="logo">🌱</div><div><h1>財富自由島</h1><small>親子財商桌遊</small></div></div>
- <div class="pill" id="turnPill">第 1 / 12 回合</div>
+ <div class="brand"><div class="logo">🌱</div><div><h1>財富自由島</h1><small>親子財商桌遊 V1.7</small></div></div>
+ <div class="pill" id="turnPill"></div>
 </header>
 <section class="hero">
  <h2>讓錢為生活工作，<br>一起登上財富自由島！</h2>
- <p>透過擲骰、抽事件、購買資產與管理家庭支出，練習讓非工資收入逐步支付生活開銷。每一個選擇，都會改變你的家庭財務。</p>
- <div class="goal"><span>本局任務</span><strong>非工資收入 ≥ 每月總支出</strong><span class="pill">連續達標 2 回合，挑戰成功</span></div>
+ <p>透過擲骰、抽事件、購買資產與管理家庭支出，練習讓非工資收入逐步支付生活開銷。</p>
+ <div class="goal"><span>本局任務</span><strong>在 12 個月內達成：非工資收入 ≥ 每月總支出（且至少連續 2 個月都有才算數）</strong></div>
 </section>
 <section class="stats" aria-label="財務摘要">
- <div class="stat"><span>💵 現金</span><b id="cash">$300,000</b></div>
- <div class="stat"><span>🏠 資產總值</span><b id="assets">$0</b></div>
- <div class="stat"><span>🧾 負債</span><b id="debt">$0</b></div>
- <div class="stat"><span>💎 淨資產</span><b id="networth">$300,000</b></div>
- <div class="stat"><span>📈 每月現金流</span><b id="flow">$25,000</b></div>
+ <div class="stat"><span>💵 現金</span><b id="cash"></b></div>
+ <div class="stat"><span>🏠 資產總值</span><b id="assets"></b></div>
+ <div class="stat"><span>🧾 負債</span><b>$0</b></div>
+ <div class="stat"><span>💎 淨資產</span><b id="networth"></b></div>
+ <div class="stat"><span>📈 每月現金流</span><b id="flow"></b></div>
 </section>
 <div class="layout">
  <main class="panel">
   <h3>🗺️ 家庭財富冒險地圖</h3>
-  <div class="board-wrap"><div class="island-sky"><span class="sun">☀️</span><span class="cloud cloud-a">☁️</span><span class="cloud cloud-b">☁️</span><span class="island-sign">🏝️ 財富自由冒險島</span></div><div class="board" id="board"></div><div class="island-footer"><span>🌴 探索島嶼</span><span>🎲 擲骰前進</span><span>🏆 累積財富</span></div><p class="board-note">每走一步，都可能遇見新機會！每回合代表一個月。</p></div>
-  <div class="dice-stage" aria-live="polite"><div class="dice-cube" id="diceCube">🎲</div><div class="dice-info"><b id="diceResult">準備好開始冒險了嗎？</b><small id="diceHint">點擊下方按鈕，看看這次會前進幾格。</small></div></div>
+  <div class="board-wrap"><div class="sign">🏝️ 財富自由冒險島</div><div class="board" id="board"></div><p class="note">每回合代表一個月。</p></div>
+  <div class="dice-stage" aria-live="polite"><div class="dice" id="dice">🎲</div><div><b id="diceResult"></b><small id="diceHint"></small></div></div>
   <div class="actions">
    <button class="btn gold" id="rollBtn" onclick="rollDice()">🎲 擲骰前進</button>
-   <button class="btn secondary" id="endBtn" onclick="endTurn()" disabled>完成本回合 →</button>
-   <button class="btn secondary" onclick="resetGame()">重新開始</button>
+   <button class="btn secondary" id="endBtn" onclick="endTurn()">完成本回合</button>
+   <button class="btn secondary" id="resetBtn" onclick="resetGame()">重新開始</button>
   </div>
-  <div style="margin-top:17px"><h3>🛒 資產市集</h3><div class="cards" id="assetMarket"></div></div>
+  <h3>🛒 資產市集</h3>
+  <div class="cards" id="market"></div>
+  <p class="note">收益為遊戲加速版，遠高於現實行情。市場變化時，波動幅度越大的資產，收入起伏越大。</p>
  </main>
- <aside style="display:grid;gap:14px;align-content:start">
-  <section class="panel dashboard-panel"><h3>🏡 我的財富狀態</h3><div class="dashboard-mascot"><span>🦊</span><div><b>小島探險家</b><small>一步一步建立自己的收入王國</small></div><span class="sparkle">✨</span></div>
-   <div class="ratio-line"><span>非工資收入覆蓋率</span><b id="ratioText">0%</b></div><div class="progress"><div id="ratioBar"></div></div>
+ <aside>
+  <section class="panel"><h3>🏡 我的財富狀態</h3>
+   <div class="mascot"><span aria-hidden="true">🦊</span><div><b>小島探險家</b><small>一步一步建立自己的收入王國</small></div><span class="sparkle" aria-hidden="true">✨</span></div>
+   <div class="row"><span>非工資收入覆蓋率</span><b id="ratioText"></b></div><div class="progress"><div id="ratioBar"></div></div>
    <div class="mini-grid">
-    <div class="mini"><span>每月工資收入</span><b id="salary">$45,000</b></div><div class="mini"><span>每月非工資收入</span><b id="passive">$0</b></div>
-    <div class="mini"><span>每月總支出</span><b id="expenses">$20,000</b></div><div class="mini"><span>達標連續回合</span><b id="streak">0 / 2</b></div>
+    <div class="mini"><span>每月工資收入</span><b id="salary"></b></div><div class="mini"><span>每月非工資收入</span><b id="passive"></b></div>
+    <div class="mini"><span>每月總支出</span><b id="expenses"></b></div><div class="mini"><span>連續達標月數</span><b id="streak"></b></div>
    </div>
-   <p style="font-size:11px;line-height:1.6;color:#728078;margin-bottom:0">覆蓋率＝非工資收入 ÷ 每月總支出。這是遊戲中的簡化指標，現實還要考慮稅務、通膨與收入波動。</p>
+   <p id="streakHint" aria-live="polite"></p>
   </section>
-  <section class="panel"><h3>📒 冒險日誌</h3><div class="log" id="log"><p>歡迎來到財富自由島！先擲骰，開始第一個月的冒險。</p></div></section>
-  <section class="panel lesson-panel"><h3>💡 財富小教室</h3><p id="lesson" style="font-size:13px;line-height:1.7;color:#56665e;margin:0">收入不等於財富。試著把一部分收入轉換成能持續產生現金流的資產。</p></section>
+  <section class="panel"><h3>📒 冒險日誌</h3><div class="log" id="log"></div></section>
+  <section class="panel"><h3>💡 財富小教室</h3><p class="note" id="lesson"></p></section>
  </aside>
 </div>
- <footer>
-  財富自由島 V1.1 · 教育模擬遊戲｜
-  設計製作：
-  <a href="https://www.kikopapa.com"
-     target="_blank"
-     rel="noopener noreferrer">小樹爸爸 KIKOPAPA</a>
-  ｜遊戲金額與收益為虛構情境，僅供教育用途，非投資建議。
+<footer>
+ <h3>🏝️ 玩完了嗎？和家人聊聊你的選擇</h3>
+ <div class="foot-actions">
+  <button class="btn gold" onclick="shareResult(this)">📤 分享我的結果</button>
+  <a class="btn secondary" href="https://www.kikopapa.com/2026/12/cashflow-game-financial-literacy-tools.html" target="_blank" rel="noopener">📖 閱讀解析文章</a>
+ </div>
+ <p id="shareMsg" aria-live="polite"></p>
+ <div class="credit">財富自由島，設計製作：<a href="https://www.kikopapa.com" target="_blank" rel="noopener">小樹爸爸 KIKOPAPA</a><br>遊戲金額與收益為虛構情境，僅供教育用途，非投資建議。</div>
 </footer>
 </div>
-<div class="modal" id="modal"><div class="dialog"><div class="tag" id="modalTag">事件卡</div><h2 id="modalTitle"></h2><p id="modalText"></p><div class="choices" id="choices"></div></div></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="dialog"><small id="modalTag"></small><h2 id="modalTitle"></h2><p id="modalText"></p><div class="choices" id="choices"></div></div></div>
 <script>
-const initial={cash:300000,salary:45000,expenses:20000,debt:0,assets:[],turn:1,pos:0,streak:0,rolled:false,animating:false,finished:false};
-let g={...initial,assets:[]};
-const money=n=>"$"+Math.round(n).toLocaleString("en-US");
+const ARTICLE="https://www.kikopapa.com/2026/12/cashflow-game-financial-literacy-tools.html";
 const assetDefs=[
- {id:"fund",name:"股息型基金",emoji:"📊",cost:100000,income:450,desc:"投入 100,000 元，每月平均股息 450 元。收益可能變動。"},
- {id:"stall",name:"社區飲料攤",emoji:"🧋",cost:150000,income:3500,desc:"投入 150,000 元，每月淨收入 3,500 元，需要投入管理時間。"},
- {id:"room",name:"出租套房",emoji:"🏠",cost:250000,income:5000,desc:"投入 250,000 元，每月淨租金 5,000 元，已扣除模擬管理成本。"},
- {id:"ebook",name:"親子電子書",emoji:"📚",cost:60000,income:1800,desc:"投入 60,000 元製作，每月淨收入 1,800 元，銷售可能起伏。"}
+ {id:"fund",name:"股息型基金",emoji:"📊",cost:100000,income:3000,vol:.05},
+ {id:"stall",name:"社區飲料攤",emoji:"🧋",cost:150000,income:5000,vol:.25},
+ {id:"room",name:"出租套房",emoji:"🏠",cost:250000,income:10000,vol:.10},
+ {id:"ebook",name:"親子電子書",emoji:"📚",cost:60000,income:1800,vol:.20}
 ];
-const tiles=[
- {name:"起點",emoji:"🏁",type:"start"},{name:"市場機會",emoji:"💡",type:"event"},
- {name:"資產市集",emoji:"🏪",type:"asset"},{name:"家庭日常",emoji:"👨‍👩‍👧",type:"life"},
- {name:"市場變化",emoji:"📉",type:"market"},{name:"市場機會",emoji:"💡",type:"event"},
- {name:"資產市集",emoji:"🏪",type:"asset"},{name:"家庭日常",emoji:"🎒",type:"life"},
- {name:"市場機會",emoji:"🎁",type:"event"},{name:"資產市集",emoji:"🏪",type:"asset"},
- {name:"市場變化",emoji:"📈",type:"market"},{name:"家庭日常",emoji:"🩺",type:"life"}
-];
-function renderBoard(){const board=document.getElementById("board");board.innerHTML="";tiles.forEach((t,i)=>{let el=document.createElement("div");el.className=`tile ${t.type} ${g.pos===i?"current":""}`;el.innerHTML=`${g.pos===i?'<span class="token">你在這裡</span>':''}<span class="emoji">${t.emoji}</span><b>${t.name}</b><small>${i===0?"每回合結算":t.type==="asset"?"選擇投資":t.type==="life"?"生活選擇":t.type==="market"?"景氣變動":"抽取事件"}</small>`;board.appendChild(el)})}
-function renderMarket(){document.getElementById("assetMarket").innerHTML=assetDefs.map(a=>`<div class="asset-card"><b>${a.emoji} ${a.name}</b><p>投入 ${money(a.cost)}<br>每月收入 +${money(a.income)}</p><button onclick="buyAsset('${a.id}')">購買資產</button></div>`).join("")}
-function render(){const assetValue=g.assets.reduce((s,a)=>s+a.cost,0),passive=g.assets.reduce((s,a)=>s+a.income,0),totalExpenses=g.expenses+(g.debt?Math.ceil(g.debt*.01):0),flow=g.salary+passive-totalExpenses,net=g.cash+assetValue-g.debt,ratio=totalExpenses?passive/totalExpenses*100:100;
- document.getElementById("cash").textContent=money(g.cash);document.getElementById("assets").textContent=money(assetValue);document.getElementById("debt").textContent=money(g.debt);document.getElementById("networth").textContent=money(net);document.getElementById("flow").textContent=money(flow);
- document.getElementById("salary").textContent=money(g.salary);document.getElementById("passive").textContent=money(passive);document.getElementById("expenses").textContent=money(totalExpenses);document.getElementById("ratioText").textContent=Math.round(ratio)+"%";document.getElementById("ratioBar").style.width=Math.min(100,ratio)+"%";document.getElementById("streak").textContent=g.streak+" / 2";document.getElementById("turnPill").textContent=`第 ${Math.min(g.turn,12)} / 12 回合`;
- document.getElementById("rollBtn").disabled=g.rolled||g.animating||g.finished;document.getElementById("endBtn").disabled=!g.rolled||g.animating||g.finished;renderBoard();renderMarket()}
-function log(msg){const el=document.getElementById("log");el.innerHTML=`<p>${msg}</p>`+el.innerHTML}
-function lesson(msg){document.getElementById("lesson").textContent=msg}
-function showModal(tag,title,text,options){document.getElementById("modalTag").textContent=tag;document.getElementById("modalTitle").textContent=title;document.getElementById("modalText").textContent=text;const c=document.getElementById("choices");c.innerHTML="";options.forEach(o=>{const b=document.createElement("button");b.className="choice";b.innerHTML=`<b>${o.label}</b><small>${o.sub||""}</small>`;b.onclick=()=>{closeModal();o.action();render()};c.appendChild(b)});document.getElementById("modal").classList.add("show")}
-function closeModal(){document.getElementById("modal").classList.remove("show")}
-const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-async function rollDice(){if(g.rolled||g.animating||g.finished)return;g.animating=true;render();const cube=document.getElementById("diceCube"),result=document.getElementById("diceResult"),hint=document.getElementById("diceHint");cube.classList.add("rolling");result.textContent="骰子轉動中…";hint.textContent="準備看看這次的點數！";let d=1+Math.floor(Math.random()*6);for(let i=0;i<7;i++){cube.textContent=["⚀","⚁","⚂","⚃","⚄","⚅"][Math.floor(Math.random()*6)];await wait(95)}cube.classList.remove("rolling");cube.textContent=["⚀","⚁","⚂","⚃","⚄","⚅"][d-1];result.innerHTML=`本次擲出 <span class="dice-number">${d}</span> 點！`;hint.textContent=`從第 ${g.pos+1} 格出發，準備前進 ${d} 格。`;await wait(450);const start=g.pos;for(let step=1;step<=d;step++){g.pos=(start+step)%tiles.length;renderBoard();hint.textContent=`移動中：第 ${step} / ${d} 步，現在來到「${tiles[g.pos].name}」。`;const current=document.querySelector(".tile.current");if(current){current.classList.remove("moving");void current.offsetWidth;current.classList.add("moving")}await wait(260)}g.rolled=true;g.animating=false;hint.textContent=`抵達「${tiles[g.pos].name}」！即將開啟這一格的事件。`;log(`🎲 擲出 ${d} 點，從「${tiles[start].name}」前進到「${tiles[g.pos].name}」。`);render();await wait(350);triggerTile(tiles[g.pos].type)}
-function triggerTile(type){
- if(type==="start"){log("抵達起點！提醒：起點不會額外發薪水；薪資、被動收入與支出都會在每回合結束時統一結算。");lesson("薪資是主動收入。把部分薪資留下來，才能逐步累積可產生收入的資產。");render();return}
- if(type==="asset"){showModal("資產機會","遇到資產市集！","你可以選擇先保留現金，或到下方市集購買資產。購買前先確認現金是否足夠。",[{label:"前往資產市集",sub:"關閉事件，自己選擇想買的資產",action:()=>lesson("買資產前，先看它能帶來多少淨現金流，以及需要多少本金。")},{label:"這次先不買",sub:"保留現金，等待下一次機會",action:()=>log("選擇保留現金。")}]);return}
- if(type==="life"){const events=[
- {title:"孩子的才藝課",text:"家庭想增加一項才藝課，每月支出增加 1,500 元。",opts:[{label:"報名課程",sub:"每月支出 +$1,500",action:()=>{g.expenses+=1500;log("報名才藝課，每月支出增加 $1,500。");lesson("家庭支出不一定是壞事，重要的是理解選擇帶來的長期財務影響。")}},{label:"先暫緩",sub:"維持目前支出",action:()=>log("暫緩課程，維持目前支出。")}]},
- {title:"家庭聚餐邀約",text:"親友邀請聚餐，這次需要支付 3,000 元。",opts:[{label:"開心參加",sub:"一次性支出 $3,000",action:()=>{g.cash-=3000;log("家庭聚餐支出 $3,000。");lesson("預算不是不花錢，而是先決定哪些事情值得花錢。")}},{label:"在家簡單聚會",sub:"一次性支出 $800",action:()=>{g.cash-=800;log("在家聚會支出 $800。")}}]},
- {title:"腳踏車需要維修",text:"家庭交通工具需要維修。",opts:[{label:"立即維修",sub:"一次性支出 $2,500",action:()=>{g.cash-=2500;log("支付維修費 $2,500。");lesson("緊急預備金能幫助家庭面對突發支出。")}},{label:"延後處理",sub:"下一回合支出增加 $4,000",action:()=>{g.expenses+=4000;log("延後維修，下一回合每月支出增加 $4,000。")}}]}
- ];let e=events[Math.floor(Math.random()*events.length)];showModal("家庭生活卡",e.title,e.text,e.opts);return}
- if(type==="market"){let up=Math.random()>.5;showModal("市場變化",up?"市場景氣回升":"市場出現波動",up?"你持有的投資資產每月收入增加 10%。":"部分資產每月收入下降 10%。",[{label:"了解並繼續",sub:"市場有好有壞，收益不保證",action:()=>{g.assets.forEach(a=>a.income=Math.max(0,Math.round(a.income*(up?1.1:.9))));log(`市場${up?"回升":"波動"}，資產每月收入${up?"增加":"下降"} 10%。`);lesson("投資收益會波動，不應把單次好表現當成永久收入。")} }]);return}
- if(type==="event"){const ev=[
- {title:"朋友邀你合資開店",text:"你可以投入 80,000 元，預估每月增加 2,000 元淨收入。",opts:[{label:"投入合夥",sub:"現金 -$80,000；每月非工資收入 +$2,000",action:()=>{if(g.cash>=80000){g.cash-=80000;g.assets.push({name:"合夥小店",cost:80000,income:2000});log("投入合夥小店，新增每月收入 $2,000。");lesson("合夥投資也有經營與合作風險，遊戲中的預估收益不代表保證。")}else log("現金不足，這次錯過合夥機會。")}},{label:"婉拒機會",sub:"保留現金，不承擔風險",action:()=>log("婉拒合夥，保留現金。")}]},
- {title:"收到一筆年終獎金",text:"努力工作獲得獎勵，收到一次性獎金 20,000 元。",opts:[{label:"存入家庭帳戶",sub:"現金 +$20,000",action:()=>{g.cash+=20000;log("收到年終獎金 $20,000。");lesson("一次性收入可以先補足預備金，再考慮投資。")}},{label:"用來升級生活",sub:"現金 +$20,000，支出增加 $1,000 / 月",action:()=>{g.cash+=20000;g.expenses+=1000;log("獎金增加 $20,000，但生活支出也增加 $1,000 / 月。")}}]},
- {title:"學到一項新技能",text:"你可以花費 15,000 元進修，讓每月薪資增加 3,000 元。",opts:[{label:"投資自己",sub:"現金 -$15,000；每月薪資 +$3,000",action:()=>{if(g.cash>=15000){g.cash-=15000;g.salary+=3000;log("完成進修，每月薪資增加 $3,000。");lesson("提升本業收入也是財務策略；再把新增收入轉成資產，能加速目標。")}else log("現金不足，暫時無法進修。")}},{label:"暫不進修",sub:"保留現金",action:()=>log("暫不進修，保留現金。")}]}
- ];let e=ev[Math.floor(Math.random()*ev.length)];showModal("機會事件卡",e.title,e.text,e.opts)}
+const tiles=[["起點","🏁","start"],["市場機會","💡","event"],["資產市集","🏪","asset"],["家庭日常","👨‍👩‍👧","life"],["市場變化","📉","market"],["市場機會","💡","event"],["資產市集","🏪","asset"],["家庭日常","🎒","life"],["市場機會","🎁","event"],["資產市集","🏪","asset"],["市場變化","📈","market"],["家庭日常","🩺","life"]];
+const subs={start:"回合結束結算",event:"抽取事件",asset:"選擇投資",life:"生活選擇",market:"景氣變動"};
+const faces=["⚀","⚁","⚂","⚃","⚄","⚅"];
+const $=id=>document.getElementById(id);
+const money=n=>(n<0?"-$":"$")+Math.abs(Math.round(n)).toLocaleString("en-US");
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const fresh=()=>({cash:300000,salary:45000,expenses:20000,assets:[],turn:1,pos:0,streak:0,rolled:false,animating:false,finished:false});
+let g=fresh();
+const passiveNow=()=>g.assets.reduce((s,a)=>s+a.income,0);
+const ratioNow=()=>Math.round(passiveNow()/g.expenses*100);
+
+function renderBoard(){$("board").innerHTML=tiles.map(([n,e,t],i)=>`<div class="tile ${t} ${g.pos===i?"current":""}">${g.pos===i?'<span class="token">你在這裡</span>':""}<span class="emoji">${e}</span><b>${n}</b><small>${subs[t]}</small></div>`).join("")}
+function render(){
+ const value=g.assets.reduce((s,a)=>s+a.cost,0),p=passiveNow();
+ const text={cash:money(g.cash),assets:money(value),networth:money(g.cash+value),flow:money(g.salary+p-g.expenses),salary:money(g.salary),passive:money(p),expenses:money(g.expenses),ratioText:ratioNow()+"%",streak:g.streak+" / 2",turnPill:`第 ${Math.min(g.turn,12)} / 12 回合`};
+ for(const k in text)$(k).textContent=text[k];
+ const gap=g.expenses-p;
+ $("streakHint").textContent=
+  g.finished?(g.streak>=2?"🏆 挑戰成功！":"本局已結束，開新的一局試試看。"):
+  g.turn===12&&!g.streak?"⏰ 最後一個月了，這局來不及連續達標 2 個月":
+  g.turn===12?(gap>0?`⏰ 最後機會！還差 ${money(gap)}，補上才能過關`:"⏰ 最後機會！守住並完成本回合就過關"):
+  gap>0?`每月還差 ${money(gap)} 非工資收入`+(g.streak?"，結算前沒補上會歸零":""):
+  g.streak?"🔥 再守住 1 個月就過關":
+  g.rolled?"✅ 按「完成本回合」記下 1 個月":"✅ 已達標！擲骰後按「完成本回合」記下 1 個月";
+ $("ratioBar").style.width=Math.min(100,ratioNow())+"%";
+ $("rollBtn").disabled=g.rolled||g.animating||g.finished;
+ $("endBtn").disabled=!g.rolled||g.animating||g.finished;
+ $("resetBtn").disabled=g.animating;
+ renderBoard();
 }
-function buyAsset(id){if(g.finished)return;const a=assetDefs.find(x=>x.id===id);if(g.cash<a.cost){showModal("資金不足","目前現金不足",`購買 ${a.name} 需要 ${money(a.cost)}，目前現金 ${money(g.cash)}。`,[{label:"知道了",action:()=>{}}]);return}g.cash-=a.cost;g.assets.push({name:a.name,cost:a.cost,income:a.income});log(`購買 ${a.name}，投入 ${money(a.cost)}，每月非工資收入增加 ${money(a.income)}。`);lesson("資產的重點不只在價格，也要看它能否持續帶來收入，以及收入是否足以承擔風險。");render()}
-function endTurn(){if(!g.rolled||g.finished)return;const passive=g.assets.reduce((s,a)=>s+a.income,0),expenses=g.expenses+(g.debt?Math.ceil(g.debt*.01):0),netFlow=g.salary+passive-expenses;g.cash+=netFlow;const ok=passive>=expenses;g.streak=ok?g.streak+1:0;log(`第 ${g.turn} 回合結算：薪資 ${money(g.salary)}＋非工資收入 ${money(passive)}－支出 ${money(expenses)}＝${money(netFlow)}。${ok?"非工資收入已覆蓋支出！":"尚未達成財務自由。"}`);
- if(g.streak>=2){g.finished=true;render();showModal("🏆 挑戰成功","歡迎登上財富自由島！",`你已連續 2 回合讓非工資收入覆蓋每月支出。每月非工資收入 ${money(passive)}，每月支出 ${money(expenses)}。現實生活還要考慮收入穩定性、稅務、通膨與緊急預備金。`,[{label:"再玩一局",sub:"重新規劃家庭財務",action:resetGame}]);return}
- g.turn++;g.rolled=false;if(g.turn>12){g.finished=true;render();showModal("本局結束","完成 12 個月的家庭財務挑戰",`你的每月非工資收入為 ${money(passive)}，每月支出為 ${money(expenses)}。${ok?"本回合達標，但尚未連續達標。":"再想想如何增加非工資收入或調整支出。"}`,[{label:"再挑戰一次",action:resetGame}]);return}render();lesson("棋子會保留在目前位置，下一回合從這裡繼續前進。每回合結束時，先檢查現金流，再決定下一步。財務自由是一段持續調整的過程。")}
-function resetGame(){g={...initial,assets:[]};document.getElementById("log").innerHTML="<p>新的一局開始！試著讓非工資收入逐步追上家庭總支出。</p>";lesson("收入不等於財富。試著把一部分收入轉換成能持續產生現金流的資產。");render()}
-render();
+function log(m){$("log").insertAdjacentHTML("afterbegin",`<p>${m}</p>`)}
+function lesson(m){$("lesson").textContent=m}
+function showModal(tag,title,text,options){
+ $("modal").classList.remove("broke");$("modalTag").textContent=tag;$("modalTitle").textContent=title;$("modalText").textContent=text;$("choices").innerHTML="";
+ options.forEach(o=>{const b=document.createElement("button");b.className="choice";b.innerHTML=`<b>${o.label}</b><small>${o.sub||""}</small>`;
+  b.onclick=()=>{if(o.keep){o.action(b);return}$("modal").classList.remove("show");o.action();render()};$("choices").appendChild(b)});
+ $("modal").classList.add("show");
+}
+async function rollDice(){
+ if(g.rolled||g.animating||g.finished)return;
+ g.animating=true;render();
+ const d=1+Math.floor(Math.random()*6),start=g.pos;
+ $("dice").classList.add("rolling");$("diceResult").textContent="骰子轉動中…";$("diceHint").textContent="";
+ for(let i=0;i<7;i++){$("dice").textContent=pick(faces);await wait(95)}
+ $("dice").classList.remove("rolling");$("dice").textContent=faces[d-1];$("diceResult").textContent=`本次擲出 ${d} 點！`;
+ await wait(450);
+ for(let s=1;s<=d;s++){g.pos=(start+s)%tiles.length;renderBoard();$("diceHint").textContent=`移動中：第 ${s} / ${d} 步`;await wait(260)}
+ const [name,,type]=tiles[g.pos];
+ $("diceHint").textContent=`抵達「${name}」`;log(`🎲 擲出 ${d} 點，來到「${name}」。`);
+ await wait(350);
+ g.rolled=true;g.animating=false;render();
+ triggerTile(type);
+}
+function triggerTile(type){
+ const opt=(label,sub,action)=>({label,sub,action});
+ const spend=(n,msg)=>()=>{if(n>g.cash){bankrupt(n);return}g.cash-=n;log(msg)};
+ const skip=msg=>()=>log(msg);
+ if(type==="start"){lesson("薪資是主動收入。把部分薪資留下來，才能累積可產生收入的資產。");return}
+ if(type==="asset"){showModal("資產機會","遇到資產市集！","可以到下方市集購買資產，或先保留現金。",[opt("前往資產市集","自己選擇想買的資產",()=>lesson("買資產前，先看淨現金流與需要的本金。")),opt("這次先不買","保留現金",skip("選擇保留現金。"))]);return}
+ if(type==="market"){
+  const up=Math.random()>.5;
+  showModal("市場變化",up?"市場景氣回升":"市場出現波動",`你持有的資產收入全部${up?"增加":"下降"}：基金 5%、套房 10%、電子書 20%、飲料攤 25%、合夥小店 10%。`,[opt("了解並繼續","收益不保證",()=>{g.assets.forEach(a=>a.income=Math.max(0,Math.round(a.income*(1+(up?a.vol:-a.vol)))));log(`市場${up?"回升":"波動"}，資產收入已調整。`);lesson("波動越大的資產，漲得多，也可能跌得多。")})]);return}
+ const life=[
+  ["孩子的才藝課","家庭想增加一項才藝課。",[opt("報名課程","每月支出 +$1,500",()=>{g.expenses+=1500;log("報名才藝課，每月支出 +$1,500。");lesson("支出不一定是壞事，重點是理解長期影響。")}),opt("先暫緩","維持目前支出",skip("暫緩課程。"))]],
+  ["家庭聚餐邀約","親友邀請聚餐。",[opt("開心參加","一次性支出 $3,000",spend(3000,"聚餐支出 $3,000。")),opt("在家簡單聚會","一次性支出 $800",spend(800,"在家聚會支出 $800。"))]],
+  ["腳踏車需要維修","家庭交通工具需要維修。",[opt("立即維修","一次性支出 $2,500",spend(2500,"支付維修費 $2,500。")),opt("延後處理","小毛病變大，一次性支出 $4,000",spend(4000,"延後維修，最後花了 $4,000。"))]]
+ ];
+ const chance=[
+  ["朋友邀你合資開店","投入 80,000 元，預估每月增加 2,000 元淨收入。",[opt("投入合夥","現金 -$80,000；每月收入 +$2,000",()=>{if(g.cash<80000){log("現金不足，錯過合夥機會。");return}g.cash-=80000;g.assets.push({cost:80000,income:2000,vol:.10});log("投入合夥小店。");lesson("合夥也有經營與合作風險。")}),opt("婉拒機會","保留現金",skip("婉拒合夥。"))]],
+  ["收到一筆年終獎金","收到一次性獎金 20,000 元。",[opt("存入家庭帳戶","現金 +$20,000",()=>{g.cash+=20000;log("收到獎金 $20,000。");lesson("一次性收入可以先補足預備金，再考慮投資。")}),opt("用來升級生活","現金 +$20,000；每月支出 +$1,000",()=>{g.cash+=20000;g.expenses+=1000;log("收到獎金，但每月支出 +$1,000。")})]],
+  ["學到一項新技能","花 15,000 元進修，每月薪資增加 3,000 元。",[opt("投資自己","現金 -$15,000；每月薪資 +$3,000",()=>{if(g.cash<15000){log("現金不足，暫時無法進修。");return}g.cash-=15000;g.salary+=3000;log("完成進修，薪資 +$3,000。");lesson("提升本業收入，再轉成資產，能加速達標。")}),opt("暫不進修","保留現金",skip("暫不進修。"))]]
+ ];
+ showModal(type==="life"?"家庭生活卡":"機會事件卡",...pick(type==="life"?life:chance));
+}
+function buyAsset(id){
+ if(g.finished||g.animating)return;
+ const a=assetDefs.find(x=>x.id===id);
+ if(g.cash<a.cost){showModal("資金不足","目前現金不足",`購買${a.name}需要 ${money(a.cost)}，目前現金 ${money(g.cash)}。`,[{label:"知道了",action:()=>{}}]);return}
+ g.cash-=a.cost;g.assets.push({cost:a.cost,income:a.income,vol:a.vol});
+ log(`購買${a.name}，每月收入 +${money(a.income)}。`);lesson("資產不只看價格，也看收入能否持續、風險能否承擔。");render();
+}
+async function shareResult(btn){
+ const text=`我在財富自由島第 ${Math.min(g.turn,12)} 回合，非工資收入覆蓋率 ${ratioNow()}%！你也來挑戰：`;
+ const full=text+ARTICLE;
+ const say=m=>{(btn.closest(".modal")?btn:$("shareMsg")).textContent=m};
+ if(navigator.share&&matchMedia("(pointer:coarse)").matches){
+  try{await navigator.share({title:"財富自由島",text,url:ARTICLE});return}catch(e){if(e.name==="AbortError")return}
+ }
+ try{await navigator.clipboard.writeText(full);say("✅ 已複製分享文字，貼上即可分享")}
+ catch(e){say("請手動複製："+full)}
+}
+function finish(tag,title,text){
+ g.finished=true;render();
+ showModal(tag,title,text,[{label:"📤 分享我的結果",keep:true,action:shareResult},{label:"開新的一局（紀錄歸零）",action:resetGame}]);
+}
+function bankrupt(cost){
+ log(`💸 破產：需支付 ${money(cost)}，手頭現金只有 ${money(g.cash)}。`);
+ lesson("資產再多，手上沒有現金也可能周轉不靈。投資前先留緊急預備金。");
+ finish("遊戲結束","💸 破產了！",`這筆支出要 ${money(cost)}，但手頭現金只有 ${money(g.cash)}。下次先留一些緊急預備金。`);
+ $("modal").classList.add("broke");
+}
+let audio;
+function cheer(){
+ const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+ audio=audio||new AC();audio.resume();
+ const t=audio.currentTime;
+ [523,659,784,1047,784,1047].forEach((f,i)=>{
+  const o=audio.createOscillator(),v=audio.createGain(),s=t+i*.14;
+  o.type="triangle";o.frequency.value=f;
+  v.gain.setValueAtTime(.2,s);v.gain.exponentialRampToValueAtTime(.001,s+(i===5?.8:.2));
+  o.connect(v).connect(audio.destination);o.start(s);o.stop(s+.85);
+ });
+ const buf=audio.createBuffer(1,audio.sampleRate*2.5,audio.sampleRate),d=buf.getChannelData(0);
+ for(let n=0;n<140;n++){
+  const at=Math.floor(Math.random()*(d.length-1500)),amp=.25*(1-at/d.length);
+  for(let i=0;i<1500;i++)d[at+i]+=(Math.random()*2-1)*amp*Math.exp(-i/250);
+ }
+ const src=audio.createBufferSource();src.buffer=buf;src.connect(audio.destination);src.start(t+.5);
+}
+function confetti(){
+ if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+ const colors=["#ff704f","#ffca59","#42b77e","#4bb6d6","#b48ae8"];
+ for(let i=0;i<150;i++){
+  const c=document.createElement("i");c.className="confetti";
+  c.style.left=Math.random()*100+"vw";c.style.background=pick(colors);
+  document.body.appendChild(c);
+  c.animate([{transform:"translate(0,0) rotate(0)"},{transform:`translate(${Math.random()*200-100}px,110vh) rotate(${Math.random()*1080}deg)`}],{duration:2000+Math.random()*2000,delay:Math.random()*900,easing:"ease-in",fill:"forwards"}).onfinish=()=>c.remove();
+ }
+}
+function endTurn(){
+ if(!g.rolled||g.animating||g.finished)return;
+ const p=passiveNow(),net=g.salary+p-g.expenses,ok=p>=g.expenses;
+ g.cash+=net;g.streak=ok?g.streak+1:0;
+ log(`第 ${g.turn} 回合結算：現金流 ${money(net)}。${ok?"非工資收入已覆蓋支出！":"尚未達標。"}`);
+ const sum=`每月非工資收入 ${money(p)}，每月支出 ${money(g.expenses)}。`;
+ if(g.streak>=2){cheer();confetti();finish("🏆 挑戰成功","歡迎登上財富自由島！",sum+"現實生活還要考慮稅務、通膨與緊急預備金。");return}
+ if(g.turn>=12){finish("本局結束",`⏰ 時間到，挑戰未成功（達標 ${g.streak} / 2）`,sum+"想想下次如何更快增加非工資收入。");return}
+ g.turn++;g.rolled=false;render();lesson("每回合先檢查現金流，再決定下一步。");
+}
+function resetGame(){
+ if(g.animating)return;
+ g=fresh();$("log").innerHTML="";$("shareMsg").textContent="";$("dice").textContent="🎲";
+ $("diceResult").textContent="準備好開始冒險了嗎？";$("diceHint").textContent="點擊下方按鈕擲骰。";
+ log("新的一局開始！讓非工資收入追上家庭總支出。");lesson("收入不等於財富。試著把部分收入換成能產生現金流的資產。");render();
+}
+$("market").innerHTML=assetDefs.map(a=>`<div class="asset-card"><b>${a.emoji} ${a.name}</b><p>投入 ${money(a.cost)}<br>每月收入 +${money(a.income)}<br>波動 ±${Math.round(a.vol*100)}%</p><button onclick="buyAsset('${a.id}')">購買資產</button></div>`).join("");
+resetGame();
 </script>
 </body>
 </html>
