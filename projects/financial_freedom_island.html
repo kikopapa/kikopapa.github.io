@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>財富自由島｜親子財商桌遊 V1.7</title>
+<title>財富自由島｜親子財商桌遊 V1.10</title>
 <style>
 :root{--navy:#17313b;--ink:#263b3b;--muted:#6b7d74;--green:#176b62}
 *{box-sizing:border-box}
@@ -50,7 +50,7 @@ footer h3{margin:0 0 14px;color:var(--navy);font-size:17px}
 #shareMsg{font-size:12px;margin:12px 0 0;word-break:break-all;user-select:all}
 .modal{position:fixed;inset:0;background:#10272dcc;display:none;align-items:center;justify-content:center;padding:18px;z-index:10}.modal.show{display:flex}
 .dialog{width:min(520px,100%);max-height:90vh;overflow:auto;background:#fff8e9;border-radius:28px;padding:22px}.dialog h2{margin:8px 0;color:var(--navy)}.dialog p{line-height:1.7}
-.choices{display:grid;gap:9px}.choice{padding:12px 14px;text-align:left;border-radius:15px;background:#fff;border:2px solid #e4eddb;word-break:break-all}.choice b,.choice small{display:block}
+.choices{display:grid;gap:9px}.choice{padding:12px 14px;text-align:left;border-radius:15px;background:#fff;border:2px solid #e4eddb;word-break:break-all}.choice b,.choice small{display:block}.choice:disabled{opacity:.6;cursor:not-allowed;background:#eee;border-color:#ddd}.choice:disabled small{color:#b94a48;font-weight:700}
 .modal.broke{background:#2b1518ee}.modal.broke .dialog{background:#f1eded;border:5px solid #b94a48;text-align:center}.modal.broke h2{color:#a53432;font-size:30px}.modal.broke .choice{text-align:center}
 .confetti{position:fixed;top:-20px;width:10px;height:16px;z-index:20;pointer-events:none}
 #streakHint{margin:16px 0 0;padding:10px 12px;border-radius:12px;background:#fff3c4;color:#68491c;font-size:13px;font-weight:700;line-height:1.6}
@@ -64,13 +64,13 @@ footer h3{margin:0 0 14px;color:var(--navy);font-size:17px}
 <body>
 <div class="app">
 <header>
- <div class="brand"><div class="logo">🌱</div><div><h1>財富自由島</h1><small>親子財商桌遊 V1.7</small></div></div>
+ <div class="brand"><div class="logo">🌱</div><div><h1>財富自由島</h1><small>親子財商桌遊 V1.10</small></div></div>
  <div class="pill" id="turnPill"></div>
 </header>
 <section class="hero">
  <h2>讓錢為生活工作，<br>一起登上財富自由島！</h2>
  <p>透過擲骰、抽事件、購買資產與管理家庭支出，練習讓非工資收入逐步支付生活開銷。</p>
- <div class="goal"><span>本局任務</span><strong>在 12 個月內達成：非工資收入 ≥ 每月總支出（且至少連續 2 個月都有才算數）</strong></div>
+ <div class="goal"><span>本局任務</span><strong>在 24 個月內達成：非工資收入 ≥ 每月總支出（且至少連續 2 個月都有才算數）</strong></div>
 </section>
 <section class="stats" aria-label="財務摘要">
  <div class="stat"><span>💵 現金</span><b id="cash"></b></div>
@@ -119,6 +119,7 @@ footer h3{margin:0 0 14px;color:var(--navy);font-size:17px}
 </div>
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="dialog"><small id="modalTag"></small><h2 id="modalTitle"></h2><p id="modalText"></p><div class="choices" id="choices"></div></div></div>
 <script>
+const MAX=24;
 const ARTICLE="https://www.kikopapa.com/2026/12/cashflow-game-financial-literacy-tools.html";
 const assetDefs=[
  {id:"fund",name:"股息型基金",emoji:"📊",cost:100000,income:3000,vol:.05},
@@ -133,21 +134,22 @@ const $=id=>document.getElementById(id);
 const money=n=>(n<0?"-$":"$")+Math.abs(Math.round(n)).toLocaleString("en-US");
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-const fresh=()=>({cash:300000,salary:45000,expenses:20000,assets:[],turn:1,pos:0,streak:0,rolled:false,animating:false,finished:false});
+const fresh=()=>({cash:300000,salary:45000,expenses:30000,assets:[],turn:1,pos:0,streak:0,jobLoss:0,rolled:false,animating:false,finished:false});
 let g=fresh();
+const sal=()=>g.jobLoss>0?0:g.salary;
 const passiveNow=()=>g.assets.reduce((s,a)=>s+a.income,0);
 const ratioNow=()=>Math.round(passiveNow()/g.expenses*100);
 
 function renderBoard(){$("board").innerHTML=tiles.map(([n,e,t],i)=>`<div class="tile ${t} ${g.pos===i?"current":""}">${g.pos===i?'<span class="token">你在這裡</span>':""}<span class="emoji">${e}</span><b>${n}</b><small>${subs[t]}</small></div>`).join("")}
 function render(){
  const value=g.assets.reduce((s,a)=>s+a.cost,0),p=passiveNow();
- const text={cash:money(g.cash),assets:money(value),networth:money(g.cash+value),flow:money(g.salary+p-g.expenses),salary:money(g.salary),passive:money(p),expenses:money(g.expenses),ratioText:ratioNow()+"%",streak:g.streak+" / 2",turnPill:`第 ${Math.min(g.turn,12)} / 12 回合`};
+ const text={cash:money(g.cash),assets:money(value),networth:money(g.cash+value),flow:money(sal()+p-g.expenses),salary:g.jobLoss>0?`$0（失業中，剩 ${g.jobLoss} 個月）`:money(g.salary),passive:money(p),expenses:money(g.expenses),ratioText:ratioNow()+"%",streak:g.streak+" / 2",turnPill:`第 ${Math.min(g.turn,MAX)} / ${MAX} 回合`};
  for(const k in text)$(k).textContent=text[k];
  const gap=g.expenses-p;
  $("streakHint").textContent=
   g.finished?(g.streak>=2?"🏆 挑戰成功！":"本局已結束，開新的一局試試看。"):
-  g.turn===12&&!g.streak?"⏰ 最後一個月了，這局來不及連續達標 2 個月":
-  g.turn===12?(gap>0?`⏰ 最後機會！還差 ${money(gap)}，補上才能過關`:"⏰ 最後機會！守住並完成本回合就過關"):
+  g.turn===MAX&&!g.streak?"⏰ 最後一個月了，這局來不及連續達標 2 個月":
+  g.turn===MAX?(gap>0?`⏰ 最後機會！還差 ${money(gap)}，補上才能過關`:"⏰ 最後機會！守住並完成本回合就過關"):
   gap>0?`每月還差 ${money(gap)} 非工資收入`+(g.streak?"，結算前沒補上會歸零":""):
   g.streak?"🔥 再守住 1 個月就過關":
   g.rolled?"✅ 按「完成本回合」記下 1 個月":"✅ 已達標！擲骰後按「完成本回合」記下 1 個月";
@@ -161,7 +163,7 @@ function log(m){$("log").insertAdjacentHTML("afterbegin",`<p>${m}</p>`)}
 function lesson(m){$("lesson").textContent=m}
 function showModal(tag,title,text,options){
  $("modal").classList.remove("broke");$("modalTag").textContent=tag;$("modalTitle").textContent=title;$("modalText").textContent=text;$("choices").innerHTML="";
- options.forEach(o=>{const b=document.createElement("button");b.className="choice";b.innerHTML=`<b>${o.label}</b><small>${o.sub||""}</small>`;
+ options.forEach(o=>{const b=document.createElement("button");b.className="choice";const short=o.need&&o.need>g.cash;b.innerHTML=`<b>${o.label}</b><small>${short?`⚠️ 現金不足：需要 ${money(o.need)}，目前只有 ${money(g.cash)}`:(o.sub||"")}</small>`;if(short)b.disabled=true;
   b.onclick=()=>{if(o.keep){o.action(b);return}$("modal").classList.remove("show");o.action();render()};$("choices").appendChild(b)});
  $("modal").classList.add("show");
 }
@@ -181,7 +183,7 @@ async function rollDice(){
  triggerTile(type);
 }
 function triggerTile(type){
- const opt=(label,sub,action)=>({label,sub,action});
+ const opt=(label,sub,action,need)=>({label,sub,action,need});
  const spend=(n,msg)=>()=>{if(n>g.cash){bankrupt(n);return}g.cash-=n;log(msg)};
  const skip=msg=>()=>log(msg);
  if(type==="start"){lesson("薪資是主動收入。把部分薪資留下來，才能累積可產生收入的資產。");return}
@@ -191,15 +193,16 @@ function triggerTile(type){
   showModal("市場變化",up?"市場景氣回升":"市場出現波動",`你持有的資產收入全部${up?"增加":"下降"}：基金 5%、套房 10%、電子書 20%、飲料攤 25%、合夥小店 10%。`,[opt("了解並繼續","收益不保證",()=>{g.assets.forEach(a=>a.income=Math.max(0,Math.round(a.income*(1+(up?a.vol:-a.vol)))));log(`市場${up?"回升":"波動"}，資產收入已調整。`);lesson("波動越大的資產，漲得多，也可能跌得多。")})]);return}
  const life=[
   ["孩子的才藝課","家庭想增加一項才藝課。",[opt("報名課程","每月支出 +$1,500",()=>{g.expenses+=1500;log("報名才藝課，每月支出 +$1,500。");lesson("支出不一定是壞事，重點是理解長期影響。")}),opt("先暫緩","維持目前支出",skip("暫緩課程。"))]],
-  ["家庭聚餐邀約","親友邀請聚餐。",[opt("開心參加","一次性支出 $3,000",spend(3000,"聚餐支出 $3,000。")),opt("在家簡單聚會","一次性支出 $800",spend(800,"在家聚會支出 $800。"))]],
-  ["腳踏車需要維修","家庭交通工具需要維修。",[opt("立即維修","一次性支出 $2,500",spend(2500,"支付維修費 $2,500。")),opt("延後處理","小毛病變大，一次性支出 $4,000",spend(4000,"延後維修，最後花了 $4,000。"))]]
+  ["親戚喜宴","收到親戚的喜帖。",[opt("全家出席","一次性支出 $10,000",spend(10000,"全家出席喜宴，支出 $10,000。")),opt("禮到人不到","一次性支出 $3,000",spend(3000,"送上紅包，支出 $3,000。"))]],
+  ["機車需要大修","家裡的機車需要大修。",[opt("立即維修","一次性支出 $15,000",spend(15000,"支付維修費 $15,000。")),opt("延後處理","小毛病變大，一次性支出 $30,000",spend(30000,"延後維修，最後花了 $30,000。"))]]
  ];
  const chance=[
-  ["朋友邀你合資開店","投入 80,000 元，預估每月增加 2,000 元淨收入。",[opt("投入合夥","現金 -$80,000；每月收入 +$2,000",()=>{if(g.cash<80000){log("現金不足，錯過合夥機會。");return}g.cash-=80000;g.assets.push({cost:80000,income:2000,vol:.10});log("投入合夥小店。");lesson("合夥也有經營與合作風險。")}),opt("婉拒機會","保留現金",skip("婉拒合夥。"))]],
+  ["公司裁員了","公司縮編，接下來 2 個月沒有薪水，但每月支出照常。",[opt("面對現實","每月薪水暫時變 $0，持續 2 個月",()=>{if(g.jobLoss>0){log("已經在失業中，這次沒有額外影響。");return}g.jobLoss=2;log("遭到裁員，接下來 2 個月沒有薪水。");lesson("失業時薪水變 0、支出照舊，預備金要撐得過 2 個月。")})]],
+  ["朋友邀你合資開店","投入 80,000 元，預估每月增加 2,000 元淨收入。",[opt("投入合夥","現金 -$80,000；每月收入 +$2,000",()=>{if(g.cash<80000){log("現金不足，錯過合夥機會。");return}g.cash-=80000;g.assets.push({cost:80000,income:2000,vol:.10});log("投入合夥小店。");lesson("合夥也有經營與合作風險。")},80000),opt("婉拒機會","保留現金",skip("婉拒合夥。"))]],
   ["收到一筆年終獎金","收到一次性獎金 20,000 元。",[opt("存入家庭帳戶","現金 +$20,000",()=>{g.cash+=20000;log("收到獎金 $20,000。");lesson("一次性收入可以先補足預備金，再考慮投資。")}),opt("用來升級生活","現金 +$20,000；每月支出 +$1,000",()=>{g.cash+=20000;g.expenses+=1000;log("收到獎金，但每月支出 +$1,000。")})]],
-  ["學到一項新技能","花 15,000 元進修，每月薪資增加 3,000 元。",[opt("投資自己","現金 -$15,000；每月薪資 +$3,000",()=>{if(g.cash<15000){log("現金不足，暫時無法進修。");return}g.cash-=15000;g.salary+=3000;log("完成進修，薪資 +$3,000。");lesson("提升本業收入，再轉成資產，能加速達標。")}),opt("暫不進修","保留現金",skip("暫不進修。"))]]
+  ["學到一項新技能","花 15,000 元進修，每月薪資增加 3,000 元。",[opt("投資自己","現金 -$15,000；每月薪資 +$3,000",()=>{if(g.cash<15000){log("現金不足，暫時無法進修。");return}g.cash-=15000;g.salary+=3000;log("完成進修，薪資 +$3,000。");lesson("提升本業收入，再轉成資產，能加速達標。")},15000),opt("暫不進修","保留現金",skip("暫不進修。"))]]
  ];
- showModal(type==="life"?"家庭生活卡":"機會事件卡",...pick(type==="life"?life:chance));
+ showModal(type==="life"?"家庭生活卡":"事件卡",...pick(type==="life"?life:chance));
 }
 function buyAsset(id){
  if(g.finished||g.animating)return;
@@ -209,7 +212,7 @@ function buyAsset(id){
  log(`購買${a.name}，每月收入 +${money(a.income)}。`);lesson("資產不只看價格，也看收入能否持續、風險能否承擔。");render();
 }
 async function shareResult(btn){
- const text=`我在財富自由島第 ${Math.min(g.turn,12)} 回合，非工資收入覆蓋率 ${ratioNow()}%！你也來挑戰：`;
+ const text=`我在財富自由島第 ${Math.min(g.turn,MAX)} 回合，非工資收入覆蓋率 ${ratioNow()}%！你也來挑戰：`;
  const full=text+ARTICLE;
  const say=m=>{(btn.closest(".modal")?btn:$("shareMsg")).textContent=m};
  if(navigator.share&&matchMedia("(pointer:coarse)").matches){
@@ -224,8 +227,11 @@ function finish(tag,title,text){
 }
 function bankrupt(cost){
  log(`💸 破產：需支付 ${money(cost)}，手頭現金只有 ${money(g.cash)}。`);
- lesson("資產再多，手上沒有現金也可能周轉不靈。投資前先留緊急預備金。");
- finish("遊戲結束","💸 破產了！",`這筆支出要 ${money(cost)}，但手頭現金只有 ${money(g.cash)}。下次先留一些緊急預備金。`);
+ bankruptWith(`這筆支出要 ${money(cost)}，但手頭現金只有 ${money(g.cash)}。`);
+}
+function bankruptWith(text){
+ lesson("資產再多，手上沒有現金也可能周轉不靈。記住：口袋至少留 6 萬（2 個月的生活費）。");
+ finish("遊戲結束","💸 破產了！",text+"下次記得：口袋至少留 6 萬，撐得過 2 個月沒收入。");
  $("modal").classList.add("broke");
 }
 let audio;
@@ -258,19 +264,21 @@ function confetti(){
 }
 function endTurn(){
  if(!g.rolled||g.animating||g.finished)return;
- const p=passiveNow(),net=g.salary+p-g.expenses,ok=p>=g.expenses;
+ const p=passiveNow(),net=sal()+p-g.expenses,ok=p>=g.expenses;
+ if(g.cash+net<0){log(`💸 破產：本月現金流 ${money(net)}，現金不夠付。`);bankruptWith(`這個月收入 ${money(sal()+p)}，支出 ${money(g.expenses)}，手頭現金 ${money(g.cash)} 付不出來。`);return}
  g.cash+=net;g.streak=ok?g.streak+1:0;
  log(`第 ${g.turn} 回合結算：現金流 ${money(net)}。${ok?"非工資收入已覆蓋支出！":"尚未達標。"}`);
+ if(g.jobLoss>0){g.jobLoss--;if(!g.jobLoss)log("🎉 找到新工作，薪水恢復了！")}
  const sum=`每月非工資收入 ${money(p)}，每月支出 ${money(g.expenses)}。`;
  if(g.streak>=2){cheer();confetti();finish("🏆 挑戰成功","歡迎登上財富自由島！",sum+"現實生活還要考慮稅務、通膨與緊急預備金。");return}
- if(g.turn>=12){finish("本局結束",`⏰ 時間到，挑戰未成功（達標 ${g.streak} / 2）`,sum+"想想下次如何更快增加非工資收入。");return}
+ if(g.turn>=MAX){finish("本局結束",`⏰ 時間到，挑戰未成功（達標 ${g.streak} / 2）`,sum+"想想下次如何更快增加非工資收入。");return}
  g.turn++;g.rolled=false;render();lesson("每回合先檢查現金流，再決定下一步。");
 }
 function resetGame(){
  if(g.animating)return;
  g=fresh();$("log").innerHTML="";$("shareMsg").textContent="";$("dice").textContent="🎲";
  $("diceResult").textContent="準備好開始冒險了嗎？";$("diceHint").textContent="點擊下方按鈕擲骰。";
- log("新的一局開始！讓非工資收入追上家庭總支出。");lesson("收入不等於財富。試著把部分收入換成能產生現金流的資產。");render();
+ log("新的一局開始！讓非工資收入追上家庭總支出。");lesson("口袋至少留 6 萬（2 個月的生活費）！先存好預備金，再買能產生收入的資產。");render();
 }
 $("market").innerHTML=assetDefs.map(a=>`<div class="asset-card"><b>${a.emoji} ${a.name}</b><p>投入 ${money(a.cost)}<br>每月收入 +${money(a.income)}<br>波動 ±${Math.round(a.vol*100)}%</p><button onclick="buyAsset('${a.id}')">購買資產</button></div>`).join("");
 resetGame();
