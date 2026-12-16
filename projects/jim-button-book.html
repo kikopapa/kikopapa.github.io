@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>《吉姆．波坦火車頭大旅行》繪本閱讀器 | KIKOPAPA</title>
+  <style>
+    :root {
+      --bg-paper: #efe6d5;
+      --hud-bg: rgba(44, 36, 27, 0.82);
+      --brass-gold: #d4a838;
+      --emma-green: #2e5a44;
+      --text-light: #fdf9f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      font-family: "Noto Serif TC", "PingFang TC", "Microsoft JhengHei", serif;
+      background-color: var(--bg-paper);
+      color: var(--text-light);
+      user-select: none;
+      overflow-x: hidden;
+    }
+
+    /* 主舞台：讓繪本一打開就是超大尺寸，不強迫縮小 */
+    .book-stage {
+      position: relative;
+      width: 100vw;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 8px 64px 8px; /* 僅底部留極少空間避免控制條擋住最下緣 */
+    }
+
+    /* 繪本圖片：預設直接撐滿寬度或視窗，霸氣大圖呈現 */
+    .book-image {
+      width: 96vw;
+      max-width: 1800px;
+      height: auto;
+      display: block;
+      border-radius: 6px;
+      box-shadow: 0 12px 36px rgba(30, 22, 14, 0.35);
+      transition: opacity 0.2s ease;
+    }
+
+    /* 封面為直式比例，設定合適的大尺寸寬度避免過長 */
+    .book-image.is-cover {
+      width: auto;
+      max-width: 92vw;
+      height: 88vh;
+      max-height: 1100px;
+    }
+
+    .book-image.fade-out {
+      opacity: 0.25;
+    }
+
+    /* 左右隱形點擊翻頁區 */
+    .click-zone {
+      position: fixed;
+      top: 0;
+      bottom: 60px;
+      width: 25%;
+      cursor: pointer;
+      z-index: 10;
+    }
+    .click-zone.left { left: 0; }
+    .click-zone.right { right: 0; }
+
+    /* 左右懸浮圓形翻頁箭頭 */
+    .nav-arrow {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 2px solid var(--brass-gold);
+      background: var(--hud-bg);
+      color: var(--text-light);
+      font-size: 1.4rem;
+      cursor: pointer;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+      transition: all 0.2s ease;
+      backdrop-filter: blur(4px);
+    }
+
+    .nav-arrow:hover:not(:disabled) {
+      background: var(--emma-green);
+      transform: translateY(-50%) scale(1.08);
+    }
+
+    .nav-arrow:disabled {
+      opacity: 0.2;
+      cursor: not-allowed;
+    }
+
+    .nav-arrow.prev { left: 16px; }
+    .nav-arrow.next { right: 16px; }
+
+    /* 底部懸浮精簡導覽膠囊（不佔據主畫面版面） */
+    .floating-bar {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--hud-bg);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid var(--brass-gold);
+      border-radius: 999px;
+      padding: 6px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 30;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+      max-width: 96vw;
+    }
+
+    .btn-hud {
+      background: transparent;
+      border: 1px solid rgba(212, 168, 56, 0.6);
+      color: var(--text-light);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-family: inherit;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.2s;
+    }
+
+    .btn-hud:hover:not(:disabled) {
+      background: var(--emma-green);
+      border-color: var(--brass-gold);
+    }
+
+    .btn-hud:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    select {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text-light);
+      border: 1px solid rgba(212, 168, 56, 0.5);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      cursor: pointer;
+      max-width: 42vw;
+    }
+
+    select option {
+      background: #2c241b;
+      color: #fdf9f0;
+    }
+
+    /* 找不到圖片時的提示 */
+    .fallback-box {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px;
+      background: #fffdf8;
+      color: #3b2f23;
+      border: 2px dashed var(--brass-gold);
+      border-radius: 12px;
+      gap: 12px;
+    }
+
+    .fallback-box code {
+      background: #efe6d5;
+      padding: 3px 8px;
+      border-radius: 4px;
+      color: var(--emma-green);
+      font-weight: bold;
+    }
+
+    @media (max-width: 768px) {
+      .book-image {
+        width: 98vw;
+      }
+      .book-image.is-cover {
+        width: 94vw;
+        height: auto;
+      }
+      .nav-arrow {
+        width: 40px;
+        height: 40px;
+        font-size: 1.1rem;
+      }
+      .nav-arrow.prev { left: 8px; }
+      .nav-arrow.next { right: 8px; }
+      .floating-bar {
+        padding: 5px 10px;
+        gap: 6px;
+      }
+      .hide-mobile {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="book-stage" id="bookStage">
+    <button class="nav-arrow prev" id="btnPrev" aria-label="上一頁">❮</button>
+    
+    <div class="click-zone left" id="zoneLeft" title="點擊翻上一頁"></div>
+    <div class="click-zone right" id="zoneRight" title="點擊翻下一頁"></div>
+
+    <img id="pageImage" class="book-image" src="" alt="繪本頁面" />
+
+    <div class="fallback-box" id="fallbackBox">
+      <p>🚂 找不到圖片檔案：<code id="missingFileName"></code></p>
+      <p>請確認圖檔已放入 <code>images/</code> 資料夾並依序命名，或直接前往相簿觀看：</p>
+      <a href="https://photos.app.goo.gl/5fpatRkiQk7mBoys8" target="_blank" rel="noopener noreferrer" class="btn-hud" style="color:#2e5a44; border-color:#2e5a44;">
+        前往 Google 相簿瀏覽全本繪本
+      </a>
+    </div>
+
+    <button class="nav-arrow next" id="btnNext" aria-label="下一頁">❯</button>
+  </main>
+
+  <nav class="floating-bar">
+    <button class="btn-hud" id="btnPrevBottom">◀ 上一頁</button>
+    <select id="pageSelect" aria-label="選擇章節頁面"></select>
+    <button class="btn-hud" id="btnNextBottom">下一頁 ▶</button>
+    <button class="btn-hud hide-mobile" id="btnFullscreen" title="切換全螢幕">⛶ 全螢幕</button>
+    <a href="https://photos.app.goo.gl/5fpatRkiQk7mBoys8" target="_blank" rel="noopener noreferrer" class="btn-hud hide-mobile">📷 相簿</a>
+    <a href="https://www.kikopapa.com/2025/02/2024-year-in-review.html" class="btn-hud hide-mobile">↩ 文章</a>
+  </nav>
+
+  <script>
+    const pages = [
+      { src: "images/cover.jpg",   title: "封面：吉姆．波坦火車頭大旅行", isCover: true },
+      { src: "images/P01-02.webp",  title: "P1-2：福克拉姆國與神祕包裹" },
+      { src: "images/P03-04.webp",  title: "P3-4：吉姆長大了" },
+      { src: "images/P05-06.webp",  title: "P5-6：離別與出海的決定" },
+      { src: "images/P07-08.webp",  title: "P7-8：曼達勒國的救援任務" },
+      { src: "images/P09-10.webp",  title: "P9-10：千奇森林與條紋山脈" },
+      { src: "images/P11-12.webp",  title: "P11-12：遇見假巨人圖爾圖爾" },
+      { src: "images/P13-14.webp",  title: "P13-14：潛入恐怖龍城" },
+      { src: "images/P15-16.webp",  title: "P15-16：智取惡龍伊蓬笆太太" },
+      { src: "images/P17-18.webp",  title: "P17-18：解開「13」的身世之謎" },
+      { src: "images/P19-20.webp",  title: "P19-20：善良的奇蹟與漂流島" },
+      { src: "images/P21-22.webp",  title: "P21-22：捕捉新小島回家！" },
+      { src: "images/P23-24.webp",  title: "P23-24：永遠的冒險夥伴（完結）" }
+    ];
+
+    let currentIndex = 0;
+
+    const pageImage = document.getElementById("pageImage");
+    const fallbackBox = document.getElementById("fallbackBox");
+    const missingFileName = document.getElementById("missingFileName");
+    const pageSelect = document.getElementById("pageSelect");
+    const btnFullscreen = document.getElementById("btnFullscreen");
+
+    const btnPrev = document.getElementById("btnPrev");
+    const btnNext = document.getElementById("btnNext");
+    const btnPrevBottom = document.getElementById("btnPrevBottom");
+    const btnNextBottom = document.getElementById("btnNextBottom");
+    const zoneLeft = document.getElementById("zoneLeft");
+    const zoneRight = document.getElementById("zoneRight");
+
+    pages.forEach((page, idx) => {
+      const option = document.createElement("option");
+      option.value = idx;
+      option.textContent = `${idx + 1}/${pages.length} ${page.title}`;
+      pageSelect.appendChild(option);
+    });
+
+    pageImage.onload = () => {
+      pageImage.style.display = "block";
+      fallbackBox.style.display = "none";
+      pageImage.classList.remove("fade-out");
+    };
+
+    pageImage.onerror = () => {
+      pageImage.style.display = "none";
+      fallbackBox.style.display = "flex";
+      missingFileName.textContent = pages[currentIndex].src;
+    };
+
+    function renderPage(index) {
+      if (index < 0 || index >= pages.length) return;
+      currentIndex = index;
+
+      const current = pages[currentIndex];
+      pageImage.classList.toggle("is-cover", Boolean(current.isCover));
+      pageImage.classList.add("fade-out");
+
+      setTimeout(() => {
+        pageImage.src = current.src;
+        pageImage.alt = current.title;
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }, 90);
+
+      pageSelect.value = currentIndex;
+
+      const isFirst = currentIndex === 0;
+      const isLast = currentIndex === pages.length - 1;
+      btnPrev.disabled = isFirst;
+      btnPrevBottom.disabled = isFirst;
+      btnNext.disabled = isLast;
+      btnNextBottom.disabled = isLast;
+    }
+
+    function prevPage() {
+      if (currentIndex > 0) renderPage(currentIndex - 1);
+    }
+
+    function nextPage() {
+      if (currentIndex < pages.length - 1) renderPage(currentIndex + 1);
+    }
+
+    btnPrev.addEventListener("click", prevPage);
+    btnNext.addEventListener("click", nextPage);
+    btnPrevBottom.addEventListener("click", prevPage);
+    btnNextBottom.addEventListener("click", nextPage);
+    zoneLeft.addEventListener("click", prevPage);
+    zoneRight.addEventListener("click", nextPage);
+
+    pageSelect.addEventListener("change", (e) => {
+      renderPage(Number(e.target.value));
+    });
+
+    btnFullscreen.addEventListener("click", () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+
+    document.addEventListener("fullscreenchange", () => {
+      btnFullscreen.textContent = document.fullscreenElement ? "✕ 退出" : "⛶ 全螢幕";
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") prevPage();
+      if (e.key === "ArrowRight") nextPage();
+    });
+
+    let touchStartX = 0;
+    const bookStage = document.getElementById("bookStage");
+
+    bookStage.addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    bookStage.addEventListener("touchend", (e) => {
+      const diff = touchStartX - e.changedTouches[0].screenX;
+      if (Math.abs(diff) > 45) {
+        if (diff > 0) nextPage();
+        else prevPage();
+      }
+    }, { passive: true });
+
+    renderPage(0);
+  </script>
+</body>
+</html>
