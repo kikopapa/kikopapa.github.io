@@ -12,6 +12,8 @@
 
 ## 工具列表
 
+### 💰 理財與現金流
+
 ### 🎮 [FIRE 模擬器](https://kikopapa.github.io/projects/fire-simulator.html)
 
 用遊戲體驗「被動收入 ≥ 總支出 = 財富自由」。靈感來自經典的現金流桌遊，機制與內容為原創，場景採台灣薪資與房價。
@@ -25,7 +27,6 @@
 
 > 數字為簡化設定，僅供教學，不構成投資建議。
 
-
 ### 🏝️ [財富自由島](https://kikopapa.github.io/projects/financial_freedom_island.html)
 
 把財務管理變成一場島嶼冒險。透過擲骰移動、事件選擇與資產經營，學習如何讓非薪資收入逐步支撐生活支出。
@@ -38,45 +39,11 @@
 * **勝利目標**：讓非薪資收入達到或超過每月總支出，持續兩回合
 * **提醒**：遊戲數值為簡化的教學設定，僅供學習與體驗，不構成投資建議
 
+### 🛤️ [從零開始的 FIRE 實踐指南](https://kikopapa.github.io/projects/fire-roadmap-v2.html)
 
-### 🎮 [FIRE 模擬器・小孩版（種出我的錢果樹）](https://kikopapa.github.io/projects/kids-money-tree.html)
+以循序漸進的方式整理 FIRE 實踐路徑，協助讀者從財務盤點、設定目標到建立行動步驟，逐步理解財務自由的準備過程。
 
-給孩子的財商遊戲，用種樹與養鵝的比喻，學習資產、時間與金錢的關係。
-
-**適合**：親子共玩、低年級到中年級孩子
-
-* **玩法**：每週抽一張卡 → 決定買資產、打工、買想要的東西，或先存起來
-* **你會看到**：我的錢包、樹和鵝的成長進度、本週現金變化、欠爸媽的錢
-* **可學到**：資產要慢慢養大、用時間換錢 vs 讓錢幫你工作、想要 vs 需要、借錢要付利息、遇到詐騙怎麼辦
-
-### 🎯 [2030 願景畫布](https://kikopapa.github.io/projects/fire-target-2030.html)
-
-把 2030 年的目標視覺化，放在部落格選單中，幫助自己持續對焦。
-
-**適合**：想盤點人生與財務目標的人
-
-### 🧳 [數位游牧新手清單](https://kikopapa.github.io/projects/freelance-starter-checklist.html)
-
-自由工作者新手清單，共 36 個檢查項，可勾選追蹤進度。
-
-**適合**：想從上班族轉為自由工作者的人
-
-### 🪙 [兒童理財課（財商圖卡系列）](https://kikopapa.github.io/projects/kids-finance-gallery.html)
-
-親子一起用的財商內容，把理財觀念變成孩子容易理解的畫面。
-
-**適合**：親子財商教育
-
-### 🚂 [《吉姆．波坦火車頭大旅行》繪本閱讀器](https://kikopapa.github.io/projects/jim-button-book)
-
-把繪本做成可互動的線上閱讀器，透過大圖呈現故事頁面，陪孩子一起閱讀吉姆的冒險旅程。
-
-**適合**：親子共讀、喜歡火車與冒險故事的孩子
-
-* **閱讀方式**：使用左右箭頭、點擊畫面兩側或底部按鈕翻頁，也可從下拉選單直接跳到指定頁面
-* **操作功能**：支援鍵盤左右方向鍵、手機滑動翻頁與全螢幕閱讀
-* **內容**：封面與 12 組跨頁故事畫面，並附有 Google 相簿連結
-* **搭配文章**：[2024 年回顧](https://www.kikopapa.com/2025/02/2024-year-in-review.html)
+**適合**：想開始了解 FIRE、建立財務自由行動方向的人
 
 ### 🏠 [租屋 vs. 買房 10 年財務模擬工具](https://kikopapa.github.io/projects/rent-vs-buy-simulator.html)
 
@@ -120,6 +87,43 @@
 * **資料保存**：紀錄保存在目前裝置的瀏覽器，不會上傳至伺服器
 * **搭配文章**：[我的理財之路（三）：整理錢包](https://kikopapa-tw.blogspot.com/2021/09/organize-wallet.html)
 
+### 🧒 親子與兒童學習
+
+### 🎮 [FIRE 模擬器・小孩版（種出我的錢果樹）](https://kikopapa.github.io/projects/kids-money-tree.html)
+
+給孩子的財商遊戲，用種樹與養鵝的比喻，學習資產、時間與金錢的關係。
+
+**適合**：親子共玩、低年級到中年級孩子
+
+* **玩法**：每週抽一張卡 → 決定買資產、打工、買想要的東西，或先存起來
+* **你會看到**：我的錢包、樹和鵝的成長進度、本週現金變化、欠爸媽的錢
+* **可學到**：資產要慢慢養大、用時間換錢 vs 讓錢幫你工作、想要 vs 需要、借錢要付利息、遇到詐騙怎麼辦
+
+### 🪙 [兒童理財課（財商圖卡系列）](https://kikopapa.github.io/projects/kids-finance-gallery.html)
+
+親子一起用的財商內容，把理財觀念變成孩子容易理解的畫面。
+
+**適合**：親子財商教育
+
+### 🚂 [《吉姆．波坦火車頭大旅行》繪本閱讀器](https://kikopapa.github.io/projects/jim-button-book)
+
+把繪本做成可互動的線上閱讀器，透過大圖呈現故事頁面，陪孩子一起閱讀吉姆的冒險旅程。
+
+**適合**：兒童繪本閱讀、親子共讀與喜歡火車冒險故事的孩子
+
+* **閱讀方式**：使用左右箭頭、點擊畫面兩側或底部按鈕翻頁，也可從下拉選單直接跳到指定頁面
+* **操作功能**：支援鍵盤左右方向鍵、手機滑動翻頁與全螢幕閱讀
+* **內容**：封面與 12 組跨頁故事畫面，並附有 Google 相簿連結
+* **搭配文章**：[2024 年回顧](https://www.kikopapa.com/2025/02/2024-year-in-review.html)
+
+### 🌌 [宇宙能源尺](https://kikopapa.github.io/projects/kardashev-scale-interactive.html)
+
+以卡爾達肖夫指數（Kardashev scale）為基礎的互動工具，從「文明等級」的角度，看人類目前走到哪一步。搭配文章《我們連第 1 級文明都還不是？》。
+
+**適合**：對宇宙、科普與文明發展有興趣的孩子
+
+### ♟️ 圍棋與教學
+
 ### 🗺️ [兒童圍棋學習冒險地圖](https://kikopapa.github.io/projects/go-learning-map-plus.html)
 
 把兒童圍棋的學習路徑做成地圖，讓孩子看得到自己走到哪裡、下一站去哪。
@@ -145,12 +149,19 @@
 
 **適合**：圍棋愛好者、想挑戰的朋友
 
-### 🌌 [宇宙能源尺](https://kikopapa.github.io/projects/kardashev-scale-interactive.html)
+### 🧭 個人成長與工作
 
-以卡爾達肖夫指數（Kardashev scale）為基礎的互動工具，從「文明等級」的角度，看人類目前走到哪一步。搭配文章《我們連第 1 級文明都還不是？》。
+### 🎯 [2030 願景畫布](https://kikopapa.github.io/projects/fire-target-2030.html)
 
-**適合**：對科普與宇宙有興趣的人
+把 2030 年的目標視覺化，放在部落格選單中，幫助自己持續對焦。
 
+**適合**：想盤點人生與財務目標的人
+
+### 🧳 [數位游牧新手清單](https://kikopapa.github.io/projects/freelance-starter-checklist.html)
+
+自由工作者新手清單，共 36 個檢查項，可勾選追蹤進度。
+
+**適合**：想從上班族轉為自由工作者的人
 ---
 
 ## 如何使用
