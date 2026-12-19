@@ -338,10 +338,13 @@
     var selectedCategoryTag = '';
     var categoryChartInstance = null;
     var yearChartInstance = null;
-
-    // 欄位名稱對應輔助函數（容錯處理 emoji 與空白）
-    function getCol(row, keyword) {
-      const key = Object.keys(row).find(k => k.includes(keyword));
+    // 欄位名稱對應輔助函數（支援陣列關鍵字與排除詞，容錯處理 emoji 與空白）
+    function getCol(row, keywords, excludeKeyword) {
+      const list = Array.isArray(keywords) ? keywords : [keywords];
+      const key = Object.keys(row).find(k => {
+        if (excludeKeyword && k.includes(excludeKeyword)) return false;
+        return list.some(kw => k.includes(kw));
+      });
       return key ? (row[key] || '').trim() : '';
     }
 
@@ -463,13 +466,13 @@
 
     function processRawData(rawData) {
       allArticles = rawData.map(row => {
-        const code = getCol(row, ['編號', '#']);
+        const code = getCol(row, ['#', '編號']);
         const title = getCol(row, ['文章名稱', '標題', 'Title']);
-        const dateStart = getCol(row, ['發表日期', '發佈日期', '日期', 'Date']);
+        const dateStart = getCol(row, ['發表日期 start', '發表日期', '發佈日期', '日期', 'Date']);
         const categoryRaw = getCol(row, ['文章分類', '分類', '標籤', 'Category']);
         const url = getCol(row, ['URL', '網址', '連結', 'Link']);
         const indexStatus = getCol(row, ['索引狀態', '索引']);
-        const status = getCol(row, ['狀態', 'Status']);
+        const status = getCol(row, ['狀態', 'Status'], '索引');
         const year = dateStart ? dateStart.substring(0, 4) : '未定日期';
 
         return {
