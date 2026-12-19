@@ -198,15 +198,11 @@
         </div>
       </div>
 
-      <!-- 分類標籤膠囊篩選列 -->
-      <div class="pt-3 border-t border-slate-100">
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-xs font-semibold text-slate-500">分類標籤快速篩選（點擊標籤可篩選同分類文章）：</span>
-          <button onclick="resetAllFilters()" id="resetFilterBtn" class="hidden text-xs text-emerald-700 hover:text-emerald-900 font-medium underline cursor-pointer">
-            清除所有篩選
-          </button>
-        </div>
-        <div id="tagFilterBar" class="flex flex-wrap gap-2"></div>
+      <!-- 已依需求移除多餘的「分類標籤快速篩選」膠囊列，僅保留重置篩選按鈕 -->
+      <div class="flex justify-end">
+        <button onclick="resetAllFilters()" id="resetFilterBtn" class="hidden text-xs text-emerald-700 hover:text-emerald-900 font-medium underline cursor-pointer">
+          清除所有篩選
+        </button>
       </div>
     </section>
     <!-- 文章列表區塊（依由左至右 5 個欄位：編號｜文章名稱與網址｜發佈日期｜文章分類｜索引狀態） -->
@@ -223,10 +219,10 @@
           <thead>
             <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600 uppercase tracking-wider">
               <th class="py-3.5 px-4 w-20 text-center whitespace-nowrap">編號</th>
-              <th class="py-3.5 px-5 min-w-[280px]">文章名稱與網址</th>
+              <th class="py-3.5 px-5 min-w-[420px] w-1/2">文章名稱與網址</th>
               <th class="py-3.5 px-4 w-32 whitespace-nowrap">發佈日期</th>
-              <th class="py-3.5 px-4 min-w-[220px]">文章分類</th>
-              <th class="py-3.5 px-5 w-40 whitespace-nowrap">索引狀態</th>
+              <th class="py-3.5 px-4 w-44 min-w-[160px]">文章分類</th>
+              <th class="py-3.5 px-5 w-36 whitespace-nowrap">索引狀態</th>
             </tr>
           </thead>
           <tbody id="articleTableBody" class="divide-y divide-slate-100 text-sm">
@@ -461,7 +457,7 @@
         const categoryRaw = getCol(row, '文章分類');
         const url = getCol(row, 'URL');
         const indexStatus = getCol(row, '索引狀態');
-        const status = getCol(row, '狀態') || 'Published';
+        const status = getCol(row, '狀態');
         const year = dateStart ? dateStart.substring(0, 4) : '未定日期';
 
         return {
@@ -474,7 +470,7 @@
           indexStatus,
           status
         };
-      }).filter(item => item.title !== '');
+      }).filter(item => item.title !== '' && item.status.trim().toLowerCase() === 'published');
 
       refreshDashboard();
     }
@@ -522,6 +518,7 @@
 
     function renderTagFilterBar(sortedCats) {
       const bar = document.getElementById('tagFilterBar');
+      if (!bar) return;
       const allActive = selectedCategoryTag === '';
       let html = `
         <button onclick="selectCategoryTag('')" class="text-xs font-medium px-3 py-1 rounded-full border transition cursor-pointer ${allActive ? 'bg-[#1E4032] text-[#F9F8F4] border-[#1E4032] shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'}">
@@ -787,7 +784,7 @@
               </div>
               ${a.url ? `
                 <div class="flex items-center gap-2 mt-1.5">
-                  <span class="text-xs text-slate-400 truncate max-w-[240px] sm:max-w-sm" title="${a.url}">
+                  <span class="text-xs text-slate-400 break-all" title="${a.url}">
                     ${a.url.replace(/^https?:\/\//, '')}
                   </span>
                   <button onclick="copyUrl('${a.url}')" class="text-[11px] bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200 border border-slate-200 text-slate-600 px-2 py-0.5 rounded-md transition cursor-pointer shrink-0">
