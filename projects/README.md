@@ -149,7 +149,7 @@
 
 **適合**：圍棋愛好者、想挑戰的朋友
 
-### 📊 網站經營與內容管理
+### 🧭 個人成長與工作
 
 ### 🗂️ [KIKOPAPA 內容戰情室（Blog Tracker）](https://kikopapa.github.io/projects/BlogTracker.html)
 
@@ -161,8 +161,6 @@
 * **圖表分析**：文章主題分類分布、歷年文章產出趨勢
 * **文章管理**：依關鍵字、分類、年份及索引狀態搜尋與篩選文章
 * **資料匯入**：可同步 Google Sheets，也支援匯入本機 CSV；未載入外部資料時會顯示內建範例資料
-
-### 🧭 個人成長與工作
 
 ### 🎯 [2030 願景畫布](https://kikopapa.github.io/projects/fire-target-2030.html)
 
