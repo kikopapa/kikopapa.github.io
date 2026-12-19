@@ -98,7 +98,7 @@
       </span>
     </div>
 
-    <!-- 頂部 KPI 卡片區（僅保留 2 個主要區塊，2 欄並排） -->
+    <!-- 頂部 KPI 卡片區（2 欄並排） -->
     <section class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
       <!-- 卡片 1: 已發布文章 (100 篇目標) -->
       <div class="bg-white p-6 rounded-2xl shadow-sm border border-[#E7E4DC] hover:shadow-md transition">
@@ -198,13 +198,14 @@
         </div>
       </div>
 
-      <!-- 已依需求移除多餘的「分類標籤快速篩選」膠囊列，僅保留重置篩選按鈕 -->
+      <!-- 重置篩選按鈕 -->
       <div class="flex justify-end">
         <button onclick="resetAllFilters()" id="resetFilterBtn" class="hidden text-xs text-emerald-700 hover:text-emerald-900 font-medium underline cursor-pointer">
           清除所有篩選
         </button>
       </div>
     </section>
+
     <!-- 文章列表區塊（依由左至右 5 個欄位：編號｜文章名稱與網址｜發佈日期｜文章分類｜索引狀態） -->
     <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
       <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50/80 flex flex-wrap justify-between items-center gap-2">
@@ -503,9 +504,6 @@
       });
       catSelect.value = selectedCategoryTag;
 
-      // 更新分類標籤膠囊列
-      renderTagFilterBar(sortedCats);
-
       // 更新年份下拉選單
       const yearSelect = document.getElementById('yearFilter');
       const prevYear = yearSelect.value;
@@ -516,30 +514,6 @@
       yearSelect.value = prevYear;
     }
 
-    function renderTagFilterBar(sortedCats) {
-      const bar = document.getElementById('tagFilterBar');
-      if (!bar) return;
-      const allActive = selectedCategoryTag === '';
-      let html = `
-        <button onclick="selectCategoryTag('')" class="text-xs font-medium px-3 py-1 rounded-full border transition cursor-pointer ${allActive ? 'bg-[#1E4032] text-[#F9F8F4] border-[#1E4032] shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'}">
-          全部標籤
-        </button>
-      `;
-
-      sortedCats.forEach(([cat, count]) => {
-        const isActive = selectedCategoryTag === cat;
-        const styleClass = getTagStyle(cat, isActive);
-        html += `
-          <button onclick="selectCategoryTag('${cat.replace(/'/g, "\\'")}')" class="text-xs font-medium px-3 py-1 rounded-full border transition cursor-pointer inline-flex items-center gap-1 ${styleClass}">
-            <span>#${cat}</span>
-            <span class="${isActive ? 'text-[#D1DFD8]' : 'opacity-70'} text-[11px]">${count}</span>
-          </button>
-        `;
-      });
-
-      bar.innerHTML = html;
-    }
-
     function selectCategoryTag(tag) {
       if (selectedCategoryTag === tag && tag !== '') {
         selectedCategoryTag = '';
@@ -547,25 +521,12 @@
         selectedCategoryTag = tag;
       }
       document.getElementById('categoryFilter').value = selectedCategoryTag;
-      populateTagBarActiveState();
       renderTable();
     }
 
     function onCategorySelectChange() {
       selectedCategoryTag = document.getElementById('categoryFilter').value;
-      populateTagBarActiveState();
       renderTable();
-    }
-
-    function populateTagBarActiveState() {
-      const catCounts = {};
-      allArticles.forEach(a => {
-        a.categories.forEach(c => {
-          catCounts[c] = (catCounts[c] || 0) + 1;
-        });
-      });
-      const sortedCats = Object.entries(catCounts).sort((a, b) => b[1] - a[1]);
-      renderTagFilterBar(sortedCats);
     }
 
     function updateKPIs() {
@@ -694,7 +655,6 @@
       document.getElementById('yearFilter').value = '';
       selectedCategoryTag = '';
       document.getElementById('categoryFilter').value = '';
-      populateTagBarActiveState();
       applyQuickFilter('all');
     }
 
@@ -815,8 +775,11 @@
       }).join('');
     }
 
-    // 頁面載入時立即呈現內建預設範例資料
-    window.addEventListener('DOMContentLoaded', loadDefaultData);
+    // 頁面載入時先呈現內建預設範例資料，並立即自動嘗試同步線上 Google Sheets
+    window.addEventListener('DOMContentLoaded', function() {
+      loadDefaultData();
+      loadSheetData();
+    });
   </script>
 </body>
 </html>
