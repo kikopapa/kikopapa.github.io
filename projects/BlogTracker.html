@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KIKOPAPA 內容戰情室</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- PapaParse for CSV parsing -->
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <!-- Chart.js for data visualization -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F9F8F4;
+      color: #2C2A25;
+    }
+    .badge-indexed {
+      background-color: #EBF5F0;
+      color: #1E4032;
+      border: 1px solid #C6DFD2;
+    }
+    .badge-unindexed {
+      background-color: #FDF3E3;
+      color: #9A5B06;
+      border: 1px solid #F2D7A7;
+    }
+    .badge-other {
+      background-color: #F2EFE9;
+      color: #5C584F;
+      border: 1px solid #E2DDD2;
+    }
+    /* 自訂捲軸美化（溫潤暖灰） */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F4F2EC;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CFCBC0;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #A8A295;
+    }
+  </style>
+</head>
+<body class="bg-[#F9F8F4] text-[#2C2A25] min-h-screen flex flex-col">
+
+  <!-- 頂部導覽列（森林墨綠 × 琥珀金品牌色） -->
+  <header class="bg-[#1E4032] text-[#F9F8F4] shadow-md sticky top-0 z-30 border-b border-[#163025]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <a href="https://www.kikopapa.com/" target="_blank" rel="noopener noreferrer" title="前往 KIKOPAPA 網誌首頁" class="shrink-0 group">
+          <img
+            src="https://www.kikopapa.com/favicon.ico"
+            alt="KIKOPAPA Logo"
+            class="w-11 h-11 rounded-full object-cover bg-[#F9F8F4] border-2 border-[#D97706]/70 shadow-sm group-hover:scale-105 transition-transform"
+          />
+        </a>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight flex items-center gap-2.5">
+            <a href="https://www.kikopapa.com/" target="_blank" rel="noopener noreferrer" class="hover:text-[#FDE68A] transition">KIKOPAPA 內容戰情室</a>
+            <span class="text-xs font-semibold bg-[#D97706]/25 text-[#FDE68A] border border-[#D97706]/40 px-2.5 py-0.5 rounded-full">Blog Tracker</span>
+          </h1>
+          <p class="text-xs sm:text-sm text-[#D1DFD8] mt-0.5">40+ 第二人生實驗室 ｜ 理財 × 圍棋 × AI × 閱讀 × 持續成長</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button onclick="loadSheetData()" class="bg-[#2E614B] hover:bg-[#38755A] active:bg-[#234B3A] border border-[#458B6D]/50 text-[#F9F8F4] text-xs sm:text-sm font-medium px-3.5 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+          <span>🔄 重新同步試算表</span>
+        </button>
+        <label class="bg-[#163025] hover:bg-[#10241C] border border-[#2E614B]/60 text-[#E5ECE8] text-xs sm:text-sm font-medium px-3.5 py-2 rounded-xl shadow-sm transition cursor-pointer flex items-center gap-1.5">
+          <span>📂 匯入本機 CSV</span>
+          <input type="file" id="csvFileInput" accept=".csv" class="hidden" onchange="handleLocalCSV(event)" />
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主要內容區 -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-grow">
+
+    <!-- 狀態與資料來源提示列 -->
+    <div id="statusBanner" class="bg-sky-50 border border-sky-200 text-sky-900 px-4 py-3 rounded-xl text-xs sm:text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-sm">
+      <div class="flex items-center gap-2">
+        <span class="text-base">ℹ️</span>
+        <span id="statusText">目前顯示 KIKOPAPA 精選預設資料，點擊右上角按鈕可同步線上 Google Sheets 或匯入本機 CSV。</span>
+      </div>
+      <span id="dataSourceBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-sky-100 text-sky-800 whitespace-nowrap self-start sm:self-auto">
+        資料來源：內建範例資料
+      </span>
+    </div>
+
+    <!-- 頂部 KPI 卡片區（僅保留 2 個主要區塊，2 欄並排） -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+      <!-- 卡片 1: 已發布文章 (100 篇目標) -->
+      <div class="bg-white p-6 rounded-2xl shadow-sm border border-[#E7E4DC] hover:shadow-md transition">
+        <div class="flex justify-between items-start">
+          <div>
+            <p class="text-xs font-semibold text-[#6E6A60] uppercase tracking-wider">已發布文章 (100 篇目標)</p>
+            <h2 class="text-3xl sm:text-4xl font-bold text-[#1E4032] mt-2">
+              <span id="kpiPublished">0</span>
+              <span class="text-sm font-normal text-[#8E8A7E]">/ 100 篇</span>
+            </h2>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-[#EBF5F0] flex items-center justify-center text-2xl">🎯</div>
+        </div>
+        <div class="w-full bg-[#EFECE5] rounded-full h-3 mt-5 overflow-hidden">
+          <div id="kpiProgressBar" class="bg-gradient-to-r from-[#1E4032] to-[#3B7A5D] h-3 rounded-full transition-all duration-700" style="width: 0%"></div>
+        </div>
+        <p id="kpiProgressText" class="text-xs sm:text-sm text-[#5C584F] mt-2.5 font-medium">計算進度中...</p>
+      </div>
+
+      <!-- 卡片 2: Google 已編入索引 -->
+      <div class="bg-white p-6 rounded-2xl shadow-sm border border-[#E7E4DC] hover:shadow-md transition">
+        <div class="flex justify-between items-start">
+          <div>
+            <p class="text-xs font-semibold text-[#6E6A60] uppercase tracking-wider">Google 已編入索引</p>
+            <h2 class="text-3xl sm:text-4xl font-bold text-[#C27803] mt-2">
+              <span id="kpiIndexed">0</span>
+              <span class="text-sm font-normal text-[#8E8A7E]">篇</span>
+            </h2>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-[#FDF3E3] flex items-center justify-center text-2xl">🔍</div>
+        </div>
+        <div class="mt-5 pt-3.5 border-t border-[#F0EDE6] flex items-center justify-between">
+          <p id="kpiIndexedRate" class="text-xs sm:text-sm text-[#5C584F] font-medium">索引收錄率計算中...</p>
+          <span class="text-xs bg-[#EBF5F0] text-[#1E4032] border border-[#C6DFD2] px-2.5 py-0.5 rounded-full font-medium">GSC 狀態</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 視覺化圖表區 -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-[#E7E4DC]">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-sm font-bold text-[#2C2A25] flex items-center gap-2">
+            <span>📊 文章主題分類分布</span>
+          </h3>
+          <span class="text-xs text-[#8E8A7E]">多分類標籤拆解統計</span>
+        </div>
+        <div class="h-64 relative">
+          <canvas id="categoryChart"></canvas>
+        </div>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-[#E7E4DC]">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-sm font-bold text-[#2C2A25] flex items-center gap-2">
+            <span>📈 歷年文章產出趨勢</span>
+          </h3>
+          <span class="text-xs text-[#8E8A7E]">持續累積複利軌跡</span>
+        </div>
+        <div class="h-64 relative">
+          <canvas id="yearChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- 篩選與搜尋控制台 -->
+    <section class="bg-white p-5 rounded-2xl shadow-sm border border-[#E7E4DC] space-y-4">
+      <!-- 快捷檢視按鈕 -->
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-bold text-[#6E6A60] uppercase tracking-wider mr-1">快捷檢視：</span>
+        <button onclick="applyQuickFilter('all')" id="btn-all" class="filter-btn bg-[#1E4032] text-[#F9F8F4] text-xs font-medium px-3.5 py-1.5 rounded-full transition cursor-pointer">
+          全部文章
+        </button>
+        <button onclick="applyQuickFilter('indexed')" id="btn-indexed" class="filter-btn bg-[#F2EFE9] hover:bg-[#EBF5F0] text-[#4A463E] text-xs font-medium px-3.5 py-1.5 rounded-full transition cursor-pointer">
+          ✅ 已編入索引
+        </button>
+        <button onclick="applyQuickFilter('unindexed')" id="btn-unindexed" class="filter-btn bg-[#F2EFE9] hover:bg-[#FDF3E3] text-[#4A463E] text-xs font-medium px-3.5 py-1.5 rounded-full transition cursor-pointer">
+          ⚠️ 未建立索引
+        </button>
+      </div>
+
+      <!-- 搜尋框、分類下拉與年份下拉 -->
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+        <div class="sm:col-span-6 relative">
+          <span class="absolute inset-y-0 left-3 flex items-center text-slate-400 text-sm">🔎</span>
+          <input type="text" id="searchInput" oninput="renderTable()" placeholder="搜尋文章名稱、系列或網址關鍵字..." class="w-full pl-9 pr-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition" />
+        </div>
+        <div class="sm:col-span-3">
+          <select id="categoryFilter" onchange="onCategorySelectChange()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer">
+            <option value="">所有文章分類</option>
+          </select>
+        </div>
+        <div class="sm:col-span-3">
+          <select id="yearFilter" onchange="renderTable()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer">
+            <option value="">所有發表年份</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 分類標籤膠囊篩選列 -->
+      <div class="pt-3 border-t border-slate-100">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-semibold text-slate-500">分類標籤快速篩選（點擊標籤可篩選同分類文章）：</span>
+          <button onclick="resetAllFilters()" id="resetFilterBtn" class="hidden text-xs text-emerald-700 hover:text-emerald-900 font-medium underline cursor-pointer">
+            清除所有篩選
+          </button>
+        </div>
+        <div id="tagFilterBar" class="flex flex-wrap gap-2"></div>
+      </div>
+    </section>
+    <!-- 文章列表區塊（依由左至右 5 個欄位：編號｜文章名稱與網址｜發佈日期｜文章分類｜索引狀態） -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50/80 flex flex-wrap justify-between items-center gap-2">
+        <span class="text-xs font-semibold text-slate-600">
+          顯示結果：共 <span id="filteredCount" class="text-emerald-700 font-bold text-sm">0</span> 筆
+        </span>
+        <span id="lastSyncTime" class="text-xs text-slate-400"></span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600 uppercase tracking-wider">
+              <th class="py-3.5 px-4 w-20 text-center whitespace-nowrap">編號</th>
+              <th class="py-3.5 px-5 min-w-[280px]">文章名稱與網址</th>
+              <th class="py-3.5 px-4 w-32 whitespace-nowrap">發佈日期</th>
+              <th class="py-3.5 px-4 min-w-[220px]">文章分類</th>
+              <th class="py-3.5 px-5 w-40 whitespace-nowrap">索引狀態</th>
+            </tr>
+          </thead>
+          <tbody id="articleTableBody" class="divide-y divide-slate-100 text-sm">
+            <tr><td colspan="5" class="py-10 text-center text-slate-400">正在載入資料...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="bg-white border-t border-[#E7E4DC] py-5 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center text-xs text-[#6E6A60] gap-3">
+      <div class="flex flex-wrap items-center justify-center sm:justify-start gap-x-2 gap-y-1">
+        <span>© 2026 <a href="https://www.kikopapa.com/" target="_blank" rel="noopener noreferrer" class="font-semibold text-[#1E4032] hover:underline">KIKOPAPA</a></span>
+        <span class="text-[#CFCBC0]">|</span>
+        <span>本頁面由 KIKOPAPA 個人品牌製作，內容與版型僅供個人筆記與整理使用。</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast 通知氣泡 -->
+  <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 z-50 flex items-center gap-2">
+    <span>✅</span>
+    <span id="toastMsg">已複製網址</span>
+  </div>
+
+  <script>
+    // Google Sheets CSV 匯出連結
+    var SHEET_ID = '10okaGTJ9GhGSxL5h5bubHTORb2AtLDom0yg98l09doE';
+    var GID = '666656063';
+    var CSV_EXPORT_URL = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/export?format=csv&gid=' + GID;
+
+    // 多分類標籤配色表（支援自動輪替與特定分類固定色系）
+    var TAG_COLOR_MAP = {
+      'Money': 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100',
+      'Productivity': 'bg-blue-50 text-blue-800 border-blue-200 hover:bg-blue-100',
+      '棋道體悟': 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100',
+      '兒童圍棋': 'bg-teal-50 text-teal-800 border-teal-200 hover:bg-teal-100',
+      '圍棋技法': 'bg-cyan-50 text-cyan-800 border-cyan-200 hover:bg-cyan-100',
+      '自學與技能': 'bg-indigo-50 text-indigo-800 border-indigo-200 hover:bg-indigo-100',
+      '年度回顧': 'bg-purple-50 text-purple-800 border-purple-200 hover:bg-purple-100',
+      'Book Review': 'bg-rose-50 text-rose-800 border-rose-200 hover:bg-rose-100',
+      'Personal grow': 'bg-fuchsia-50 text-fuchsia-800 border-fuchsia-200 hover:bg-fuchsia-100',
+      '職涯轉型': 'bg-orange-50 text-orange-800 border-orange-200 hover:bg-orange-100'
+    };
+
+    var FALLBACK_TAG_COLORS = [
+      'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200',
+      'bg-lime-50 text-lime-800 border-lime-200 hover:bg-lime-100',
+      'bg-sky-50 text-sky-800 border-sky-200 hover:bg-sky-100',
+      'bg-violet-50 text-violet-800 border-violet-200 hover:bg-violet-100',
+      'bg-pink-50 text-pink-800 border-pink-200 hover:bg-pink-100'
+    ];
+
+    function getTagStyle(tag, isSelected = false) {
+      if (isSelected) {
+        return 'bg-[#1E4032] text-[#F9F8F4] border-[#1E4032] shadow-sm';
+      }
+      if (TAG_COLOR_MAP[tag]) return TAG_COLOR_MAP[tag];
+      let hash = 0;
+      for (let i = 0; i < tag.length; i++) {
+        hash = tag.charCodeAt(i) + ((hash << 5) - hash);
+      }
+      const idx = Math.abs(hash) % FALLBACK_TAG_COLORS.length;
+      return FALLBACK_TAG_COLORS[idx];
+    }
+
+    // 解析單篇文章的多個分類（支援逗號、全形逗號、頓號、斜線分隔）
+    function parseCategories(rawCategoryStr) {
+      if (!rawCategoryStr) return [];
+      return rawCategoryStr
+        .split(/[,，、\/]+/)
+        .map(c => c.trim())
+        .filter(Boolean);
+    }
+
+    // 內建 KIKOPAPA 代表性預設文章資料
+    var DEFAULT_SAMPLE_DATA = [
+      { title: '我的理財之路 (1)：為什麼工程師也需要建立被動收入系統？', dateStart: '2022-03-10', categoriesRaw: 'Money, Personal grow', url: 'https://www.kikopapa.com/2022/03/my-financial-journey-1.html', indexStatus: '已編入索引', status: 'Published' },
+      { title: '我的理財之路 (2)：記帳不是為了省錢，而是為了看清現金流向', dateStart: '2022-03-24', categoriesRaw: 'Money, Productivity', url: 'https://www.kikopapa.com/2022/03/my-financial-journey-2.html', indexStatus: '已編入索引', status: 'Published' },
+      { title: '我的理財之路 (3)：緊急預備金要存多少？家庭風險防禦網規劃', dateStart: '2022-04-08', categoriesRaw: 'Money', url: 'https://www.kikopapa.com/2022/04/my-financial-journey-3.html', indexStatus: '已編入索引', status: 'Published' },
+      { title: '我的理財之路 (4)：從主動選股到指數化投資 ETF 的心態轉變', dateStart: '2022-04-22', categoriesRaw: 'Money, 棋道體悟', url: 'https://www.kikopapa.com/2022/04/my-financial-journey-4.html', indexStatus: '已編入索引', status: 'Published' },
+      { title: '我的理財之路 (5)：資產配置實戰——股債比例如何隨年齡調整？', dateStart: '2022-05-06', categoriesRaw: 'Money', url: 'https://www.kikopapa.com/2022/05/my-financial-journey-5.html', indexStatus: '已找到但未建立索引', status: 'Published' },
+      { title: '我的理財之路 (6)：複利的威力與時間維度，別在起跑點頻繁換車', dateStart: '2022-05-20', categoriesRaw: 'Money, Personal grow', url: 'https://www.kikopapa.com/2022/05/my-financial-journey-6.html', indexStatus: '已編入索引', status: 'Published' },
+      { title: '士林橋下的圍棋時光：從街頭對弈看人生的厚勢與實地', dateStart: '2023-04-18', categoriesRaw: '棋道體悟, Personal grow', url: 'https://www.kikopapa.com/2023/04/shilin-bridge-weiqi.html', indexStatus: '已編入索引', status: 'Published' },
+      { title: '動物圍棋王國：用故事化教學帶孩子愛上黑與白的世界', dateStart: '2023-09-05', categoriesRaw: '兒童圍棋, 圍棋技法', url: 'https://www.kikopapa.com/2023/09/animal-weiqi-kingdom.html', indexStatus: '已編入索引', status: 'Published' },
+      { title: '卡達夏夫指數互動模擬器：從能源文明等級思考人類的未來', dateStart: '2024-06-12', categoriesRaw: '自學與技能, Productivity', url: 'https://www.kikopapa.com/2024/06/kardashev-scale-simulator.html', indexStatus: '已編入索引', status: 'Published' },
+      { title: '兒童圍棋 12 堂課 (1)：認識棋盤、氣的概念與第一聲「吃子」', dateStart: '2023-09-12', categoriesRaw: '兒童圍棋、圍棋技法', url: 'https://www.kikopapa.com/2023/09/kids-weiqi-lesson-1.html', indexStatus: '已編入索引', status: 'Published' },
+      { title: '兒童圍棋 12 堂課 (2)：雙叫吃與門吃——培養孩子的觀察力與計算力', dateStart: '2023-09-26', categoriesRaw: '兒童圍棋/圍棋技法', url: 'https://www.kikopapa.com/2023/09/kids-weiqi-lesson-2.html', indexStatus: '已檢索但未建立索引', status: 'Published' },
+      { title: '兒童圍棋 12 堂課 (3)：真眼與假眼——活棋的兩個條件詳解', dateStart: '2023-10-10', categoriesRaw: '兒童圍棋, 圍棋技法', url: 'https://www.kikopapa.com/2023/10/kids-weiqi-lesson-3.html', indexStatus: '已編入索引', status: 'Published' },
+      { title: '圍棋十訣現代解讀：「不得貪勝」在投資與職涯中的啟示', dateStart: '2022-10-16', categoriesRaw: '棋道體悟, Money, 職涯轉型', url: 'https://www.kikopapa.com/2022/10/weiqi-ten-commandments.html', indexStatus: '已編入索引', status: 'Published' },
+      { title: '覆盤的力量：為什麼棋手輸棋後的第一件事是重新擺一遍？', dateStart: '2023-08-11', categoriesRaw: '棋道體悟, Productivity', url: 'https://www.kikopapa.com/2023/08/weiqi-post-game-review.html', indexStatus: '已編入索引', status: 'Published' },
+      { title: 'PARA 筆記法實戰：如何用 Notion 打造工程師的第二大腦？', dateStart: '2023-03-18', categoriesRaw: 'Productivity, 自學與技能', url: 'https://www.kikopapa.com/2023/03/para-method-notion.html', indexStatus: '已編入索引', status: 'Published' },
+      { title: '深度工作力（Deep Work）讀後感：在碎片化時代保護專注力', dateStart: '2021-08-15', categoriesRaw: 'Book Review, Productivity', url: 'https://www.kikopapa.com/2021/08/deep-work-review.html', indexStatus: '已找到但未建立索引', status: 'Published' },
+      { title: '原子習慣讀後感：每天進步 1% 的系統化行為設計', dateStart: '2021-09-12', categoriesRaw: 'Book Review, Personal grow', url: 'https://www.kikopapa.com/2021/09/atomic-habits-review.html', indexStatus: '已編入索引', status: 'Published' },
+      { title: '納瓦爾寶典核心金句與思考：財富、槓桿與專長', dateStart: '2023-06-10', categoriesRaw: 'Book Review, Money, Personal grow', url: 'https://www.kikopapa.com/2023/06/naval-almanack-notes.html', indexStatus: '已編入索引', status: 'Published' },
+      { title: '2022 年度回顧：財務自由藍圖與親子圍棋啟蒙', dateStart: '2022-12-30', categoriesRaw: '年度回顧, Money, 兒童圍棋', url: 'https://www.kikopapa.com/2022/12/2022-review.html', indexStatus: '已編入索引', status: 'Published' },
+      { title: '2023 年度回顧：寫作輸出與職涯第二曲線探索', dateStart: '2023-12-31', categoriesRaw: '年度回顧, 職涯轉型', url: 'https://www.kikopapa.com/2023/12/2023-review.html', indexStatus: '已編入索引', status: 'Published' },
+      { title: '2024 年度回顧：從單點突破到建立長期複利系統', dateStart: '2024-12-28', categoriesRaw: '年度回顧, Productivity, Personal grow', url: 'https://www.kikopapa.com/2024/12/2024-review.html', indexStatus: '已編入索引', status: 'Published' },
+      { title: 'AI 時代的個人生產力工作流：LLM 輔助閱讀、寫作與程式開發', dateStart: '2024-04-22', categoriesRaw: 'Productivity, 自學與技能', url: 'https://www.kikopapa.com/2024/04/ai-productivity-workflow.html', indexStatus: '已編入索引', status: 'Published' },
+      { title: 'Google Apps Script 自動化實戰：串接試算表與 Blogger 內容管理', dateStart: '2024-03-25', categoriesRaw: '自學與技能, Productivity', url: 'https://www.kikopapa.com/2024/03/google-apps-script-automation.html', indexStatus: '已編入索引', status: 'Published' },
+      { title: '軟體工程師的職涯轉型思考：從純技術開發走向產品與商業價值', dateStart: '2024-03-01', categoriesRaw: '職涯轉型, Personal grow', url: 'https://www.kikopapa.com/2024/03/engineer-career-transition.html', indexStatus: '已編入索引', status: 'Published' },
+      { title: 'FIRE 財務自由運動實踐筆記：4% 法則在台灣適用嗎？', dateStart: '2023-02-14', categoriesRaw: 'Money', url: 'https://www.kikopapa.com/2023/02/fire-movement-taiwan.html', indexStatus: '已檢索但未建立索引', status: 'Published' },
+      { title: '2025 年度回顧：內容創作與圍棋教育的交織成長', dateStart: '2025-12-29', categoriesRaw: '年度回顧, 兒童圍棋, 棋道體悟', url: 'https://www.kikopapa.com/2025/12/2025-review.html', indexStatus: '已編入索引', status: 'Published' },
+      { title: '我的理財之路 (7)：長期主義者的資產再平衡紀律', dateStart: '2026-02-10', categoriesRaw: 'Money, Productivity', url: 'https://www.kikopapa.com/2026/02/my-financial-journey-7.html', indexStatus: '已編入索引', status: 'Published' }
+    ];
+
+    var allArticles = [];
+    var currentQuickFilter = 'all';
+    var selectedCategoryTag = '';
+    var categoryChartInstance = null;
+    var yearChartInstance = null;
+
+    // 欄位名稱對應輔助函數（容錯處理 emoji 與空白）
+    function getCol(row, keyword) {
+      const key = Object.keys(row).find(k => k.includes(keyword));
+      return key ? (row[key] || '').trim() : '';
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = message;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2400);
+    }
+
+    function updateStatusBanner(text, badgeText, type = 'info') {
+      const banner = document.getElementById('statusBanner');
+      const statusText = document.getElementById('statusText');
+      const badge = document.getElementById('dataSourceBadge');
+
+      statusText.innerHTML = text;
+      badge.textContent = badgeText;
+
+      if (type === 'warning') {
+        banner.className = 'bg-amber-50 border border-amber-200 text-amber-900 px-4 py-3 rounded-xl text-xs sm:text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-sm';
+        badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 whitespace-nowrap self-start sm:self-auto';
+      } else if (type === 'success') {
+        banner.className = 'bg-emerald-50 border border-emerald-200 text-emerald-900 px-4 py-3 rounded-xl text-xs sm:text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-sm';
+        badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 whitespace-nowrap self-start sm:self-auto';
+      } else {
+        banner.className = 'bg-sky-50 border border-sky-200 text-sky-900 px-4 py-3 rounded-xl text-xs sm:text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-sm';
+        badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-sky-100 text-sky-800 whitespace-nowrap self-start sm:self-auto';
+      }
+    }
+
+    // 載入內建預設範例資料
+    function loadDefaultData() {
+      allArticles = DEFAULT_SAMPLE_DATA.map((item, idx) => ({
+        code: String(idx + 1),
+        title: item.title,
+        dateStart: item.dateStart,
+        year: item.dateStart ? item.dateStart.substring(0, 4) : '未定日期',
+        categories: parseCategories(item.categoriesRaw),
+        url: item.url,
+        indexStatus: item.indexStatus,
+        status: item.status
+      }));
+      document.getElementById('lastSyncTime').textContent = '預設資料已載入';
+      refreshDashboard();
+    }
+
+    // 從 Google Sheets CSV 同步最新資料
+    function loadSheetData() {
+      updateStatusBanner('正在連線至 Google Sheets 抓取最新 CSV 資料...', '同步中...', 'info');
+
+      Papa.parse(CSV_EXPORT_URL, {
+        download: true,
+        header: true,
+        skipEmptyLines: true,
+        complete: function(results) {
+          if (results.data && results.data.length > 0) {
+            processRawData(results.data);
+            updateStatusBanner(
+              `✅ 已成功與 Google Sheets 即時同步！共載入 <strong>${allArticles.length}</strong> 筆文章資料。`,
+              '資料來源：Google Sheets 線上同步',
+              'success'
+            );
+            document.getElementById('lastSyncTime').textContent = '最後同步：' + new Date().toLocaleTimeString();
+            showToast('線上試算表同步成功！');
+          } else {
+            updateStatusBanner(
+              '⚠️ 讀取到的線上資料為空，請確認試算表權限是否已設為「知道連結的使用者均可檢視」或「發布到網路」。目前保留範例資料。',
+              '同步受限（保留範例）',
+              'warning'
+            );
+          }
+        },
+        error: function() {
+          updateStatusBanner(
+            '⚠️ 無法直接連線至 Google Sheets（可能因試算表為私人權限）。請使用「📂 匯入本機 CSV」或將試算表「檔案 → 共用 → 發布到網路 (CSV)」。',
+            '連線受阻（保留範例）',
+            'warning'
+          );
+          showToast('無法直接存取試算表，已保留範例資料');
+        }
+      });
+    }
+
+    // 處理本機 CSV 匯入
+    function handleLocalCSV(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      Papa.parse(file, {
+        header: true,
+        skipEmptyLines: true,
+        complete: function(results) {
+          if (results.data && results.data.length > 0) {
+            processRawData(results.data);
+            updateStatusBanner(
+              `✅ 已成功從本機檔案「<strong>${file.name}</strong>」匯入 <strong>${allArticles.length}</strong> 筆文章資料！`,
+              `本機 CSV：${file.name}`,
+              'success'
+            );
+            document.getElementById('lastSyncTime').textContent = '匯入時間：' + new Date().toLocaleTimeString();
+            showToast(`成功匯入 ${allArticles.length} 筆文章！`);
+          }
+        }
+      });
+    }
+
+    function processRawData(rawData) {
+      allArticles = rawData.map(row => {
+        const code = getCol(row, '編號') || getCol(row, '#');
+        const title = getCol(row, '文章名稱');
+        const dateStart = getCol(row, '發表日期');
+        const categoryRaw = getCol(row, '文章分類');
+        const url = getCol(row, 'URL');
+        const indexStatus = getCol(row, '索引狀態');
+        const status = getCol(row, '狀態') || 'Published';
+        const year = dateStart ? dateStart.substring(0, 4) : '未定日期';
+
+        return {
+          code,
+          title,
+          dateStart,
+          year,
+          categories: parseCategories(categoryRaw),
+          url,
+          indexStatus,
+          status
+        };
+      }).filter(item => item.title !== '');
+
+      refreshDashboard();
+    }
+
+    function refreshDashboard() {
+      populateFilters();
+      updateKPIs();
+      renderCharts();
+      renderTable();
+    }
+
+    function populateFilters() {
+      const catCounts = {};
+      const yearSet = new Set();
+
+      allArticles.forEach(a => {
+        a.categories.forEach(c => {
+          catCounts[c] = (catCounts[c] || 0) + 1;
+        });
+        if (a.year && /^\d{4}$/.test(a.year)) yearSet.add(a.year);
+      });
+
+      const sortedCats = Object.entries(catCounts).sort((a, b) => b[1] - a[1]);
+
+      // 更新分類下拉選單
+      const catSelect = document.getElementById('categoryFilter');
+      catSelect.innerHTML = '<option value="">所有文章分類</option>';
+      sortedCats.forEach(([cat, count]) => {
+        catSelect.innerHTML += `<option value="${cat}">${cat} (${count})</option>`;
+      });
+      catSelect.value = selectedCategoryTag;
+
+      // 更新分類標籤膠囊列
+      renderTagFilterBar(sortedCats);
+
+      // 更新年份下拉選單
+      const yearSelect = document.getElementById('yearFilter');
+      const prevYear = yearSelect.value;
+      yearSelect.innerHTML = '<option value="">所有發表年份</option>';
+      Array.from(yearSet).sort().reverse().forEach(y => {
+        yearSelect.innerHTML += `<option value="${y}">${y} 年</option>`;
+      });
+      yearSelect.value = prevYear;
+    }
+
+    function renderTagFilterBar(sortedCats) {
+      const bar = document.getElementById('tagFilterBar');
+      const allActive = selectedCategoryTag === '';
+      let html = `
+        <button onclick="selectCategoryTag('')" class="text-xs font-medium px-3 py-1 rounded-full border transition cursor-pointer ${allActive ? 'bg-[#1E4032] text-[#F9F8F4] border-[#1E4032] shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'}">
+          全部標籤
+        </button>
+      `;
+
+      sortedCats.forEach(([cat, count]) => {
+        const isActive = selectedCategoryTag === cat;
+        const styleClass = getTagStyle(cat, isActive);
+        html += `
+          <button onclick="selectCategoryTag('${cat.replace(/'/g, "\\'")}')" class="text-xs font-medium px-3 py-1 rounded-full border transition cursor-pointer inline-flex items-center gap-1 ${styleClass}">
+            <span>#${cat}</span>
+            <span class="${isActive ? 'text-[#D1DFD8]' : 'opacity-70'} text-[11px]">${count}</span>
+          </button>
+        `;
+      });
+
+      bar.innerHTML = html;
+    }
+
+    function selectCategoryTag(tag) {
+      if (selectedCategoryTag === tag && tag !== '') {
+        selectedCategoryTag = '';
+      } else {
+        selectedCategoryTag = tag;
+      }
+      document.getElementById('categoryFilter').value = selectedCategoryTag;
+      populateTagBarActiveState();
+      renderTable();
+    }
+
+    function onCategorySelectChange() {
+      selectedCategoryTag = document.getElementById('categoryFilter').value;
+      populateTagBarActiveState();
+      renderTable();
+    }
+
+    function populateTagBarActiveState() {
+      const catCounts = {};
+      allArticles.forEach(a => {
+        a.categories.forEach(c => {
+          catCounts[c] = (catCounts[c] || 0) + 1;
+        });
+      });
+      const sortedCats = Object.entries(catCounts).sort((a, b) => b[1] - a[1]);
+      renderTagFilterBar(sortedCats);
+    }
+
+    function updateKPIs() {
+      const publishedPosts = allArticles.filter(a => a.status.toLowerCase() === 'published');
+      const count = publishedPosts.length;
+      const pct = Math.min(100, Math.round((count / 100) * 100));
+
+      document.getElementById('kpiPublished').textContent = count;
+      document.getElementById('kpiProgressBar').style.width = `${pct}%`;
+      document.getElementById('kpiProgressText').textContent = count >= 100
+        ? '🎉 恭喜達成 100 篇文章里程碑！'
+        : `距離 100 篇目標還差 ${100 - count} 篇（已完成 ${pct}%）`;
+
+      const indexedCount = allArticles.filter(a => a.indexStatus.includes('已編入索引')).length;
+      const unindexedCount = allArticles.filter(a => a.indexStatus.includes('未建立')).length;
+      const totalWithIndexInfo = indexedCount + unindexedCount;
+      const indexRate = totalWithIndexInfo > 0 ? Math.round((indexedCount / totalWithIndexInfo) * 100) : 0;
+
+      document.getElementById('kpiIndexed').textContent = indexedCount;
+      document.getElementById('kpiIndexedRate').textContent = `索引收錄率約 ${indexRate}%（共 ${totalWithIndexInfo} 篇已記錄）`;
+    }
+
+    function renderCharts() {
+      // 1. 分類分布（橫向長條圖，森林綠配色）
+      const catCounts = {};
+      allArticles.forEach(a => {
+        a.categories.forEach(c => {
+          catCounts[c] = (catCounts[c] || 0) + 1;
+        });
+      });
+      const sortedCats = Object.entries(catCounts).sort((a, b) => b[1] - a[1]);
+
+      if (categoryChartInstance) categoryChartInstance.destroy();
+      categoryChartInstance = new Chart(document.getElementById('categoryChart'), {
+        type: 'bar',
+        data: {
+          labels: sortedCats.map(i => i[0]),
+          datasets: [{
+            label: '文章數量',
+            data: sortedCats.map(i => i[1]),
+            backgroundColor: '#2E614B',
+            hoverBackgroundColor: '#1E4032',
+            borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ` ${ctx.raw} 篇文章`
+              }
+            }
+          },
+          scales: {
+            x: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#F0EDE6' } },
+            y: { grid: { display: false } }
+          }
+        }
+      });
+
+      // 2. 歷年文章產出趨勢（折線圖，暖琥珀金配色）
+      const yearCounts = {};
+      allArticles.forEach(a => {
+        if (a.year && /^\d{4}$/.test(a.year)) {
+          yearCounts[a.year] = (yearCounts[a.year] || 0) + 1;
+        }
+      });
+      const sortedYears = Object.keys(yearCounts).sort();
+
+      if (yearChartInstance) yearChartInstance.destroy();
+      yearChartInstance = new Chart(document.getElementById('yearChart'), {
+        type: 'line',
+        data: {
+          labels: sortedYears.map(y => `${y} 年`),
+          datasets: [{
+            label: '年度發文數',
+            data: sortedYears.map(y => yearCounts[y]),
+            borderColor: '#C27803',
+            backgroundColor: 'rgba(194, 120, 3, 0.12)',
+            borderWidth: 2.5,
+            pointBackgroundColor: '#9A5B06',
+            pointRadius: 4,
+            fill: true,
+            tension: 0.35
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ` 產出 ${ctx.raw} 篇文章`
+              }
+            }
+          },
+          scales: {
+            y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#F0EDE6' } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    function applyQuickFilter(type) {
+      currentQuickFilter = type;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.classList.remove('bg-[#1E4032]', 'text-[#F9F8F4]', 'shadow-sm');
+        btn.classList.add('bg-[#F2EFE9]', 'text-[#4A463E]');
+      });
+      const activeBtn = document.getElementById(`btn-${type}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('bg-[#F2EFE9]', 'text-[#4A463E]');
+        activeBtn.classList.add('bg-[#1E4032]', 'text-[#F9F8F4]', 'shadow-sm');
+      }
+      renderTable();
+    }
+
+    function resetAllFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('yearFilter').value = '';
+      selectedCategoryTag = '';
+      document.getElementById('categoryFilter').value = '';
+      populateTagBarActiveState();
+      applyQuickFilter('all');
+    }
+
+    function copyUrl(url) {
+      const textarea = document.createElement('textarea');
+      textarea.value = url;
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('已複製網址：' + url.replace(/^https?:\/\//, ''));
+      } catch (err) {
+        showToast('複製失敗，請手動選取網址');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function renderTable() {
+      const keyword = document.getElementById('searchInput').value.toLowerCase().trim();
+      const selectedYear = document.getElementById('yearFilter').value;
+
+      const hasActiveFilter = currentQuickFilter !== 'all' || keyword !== '' || selectedCategoryTag !== '' || selectedYear !== '';
+      const resetBtn = document.getElementById('resetFilterBtn');
+      if (hasActiveFilter) resetBtn.classList.remove('hidden');
+      else resetBtn.classList.add('hidden');
+
+      const filtered = allArticles.filter(a => {
+        if (currentQuickFilter === 'indexed' && !a.indexStatus.includes('已編入索引')) return false;
+        if (currentQuickFilter === 'unindexed' && !a.indexStatus.includes('未建立')) return false;
+        if (selectedCategoryTag && !a.categories.includes(selectedCategoryTag)) return false;
+        if (selectedYear && a.year !== selectedYear) return false;
+
+        if (keyword) {
+          const matchTitle = a.title.toLowerCase().includes(keyword);
+          const matchUrl = a.url.toLowerCase().includes(keyword);
+          if (!matchTitle && !matchUrl) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('filteredCount').textContent = filtered.length;
+      const tbody = document.getElementById('articleTableBody');
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-12 text-center">
+              <p class="text-slate-500 font-medium">沒有符合目前篩選條件的文章</p>
+              <button onclick="resetAllFilters()" class="mt-2 text-xs text-emerald-600 hover:underline font-medium cursor-pointer">點此清除所有篩選條件</button>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(a => {
+        let badgeClass = 'badge-other';
+        if (a.indexStatus.includes('已編入索引')) badgeClass = 'badge-indexed';
+        else if (a.indexStatus.includes('未建立')) badgeClass = 'badge-unindexed';
+
+        const isAlphaCode = a.code && /^[a-zA-Z]+$/.test(a.code.trim());
+        const codeBadgeClass = isAlphaCode
+          ? 'bg-[#FDF3E3] text-[#9A5B06] border border-[#F2D7A7]'
+          : 'bg-[#F2EFE9] text-[#4A463E] border border-[#E2DDD2]';
+
+        const catBadges = a.categories.length > 0
+          ? `<div class="flex flex-wrap gap-1.5">` + a.categories.map(tag => {
+              const isSelected = selectedCategoryTag === tag;
+              const styleClass = getTagStyle(tag, isSelected);
+              return `<button onclick="selectCategoryTag('${tag.replace(/'/g, "\\'")}')" title="點擊篩選「${tag}」" class="inline-flex items-center text-xs font-medium px-2.5 py-0.5 rounded-full border transition cursor-pointer ${styleClass}">${tag}</button>`;
+            }).join('') + `</div>`
+          : '<span class="text-slate-300 text-xs">-</span>';
+
+        return `
+          <tr class="hover:bg-slate-50/90 transition">
+            <!-- 欄位 0：編號（支援英文 a, b, c 與數字 1, 2, 3...） -->
+            <td class="py-4 px-4 text-center whitespace-nowrap">
+              ${a.code
+                ? `<span class="inline-flex items-center justify-center min-w-[28px] h-7 px-2 text-xs font-mono font-semibold rounded-lg ${codeBadgeClass}">${a.code}</span>`
+                : '<span class="text-slate-300 text-xs">-</span>'}
+            </td>
+
+            <!-- 欄位 1：文章名稱與網址 -->
+            <td class="py-4 px-5">
+              <div class="font-semibold text-slate-900 leading-snug">
+                ${a.url ? `<a href="${a.url}" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-600 hover:underline transition">${a.title}</a>` : `<span>${a.title}</span>`}
+              </div>
+              ${a.url ? `
+                <div class="flex items-center gap-2 mt-1.5">
+                  <span class="text-xs text-slate-400 truncate max-w-[240px] sm:max-w-sm" title="${a.url}">
+                    ${a.url.replace(/^https?:\/\//, '')}
+                  </span>
+                  <button onclick="copyUrl('${a.url}')" class="text-[11px] bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200 border border-slate-200 text-slate-600 px-2 py-0.5 rounded-md transition cursor-pointer shrink-0">
+                    複製網址
+                  </button>
+                </div>
+              ` : '<span class="text-[11px] text-slate-400 italic mt-1 block">尚未發布網址</span>'}
+            </td>
+
+            <!-- 欄位 2：發佈日期 -->
+            <td class="py-4 px-4 text-xs text-slate-600 whitespace-nowrap font-mono">
+              ${a.dateStart || '-'}
+            </td>
+
+            <!-- 欄位 3：文章分類（多標籤） -->
+            <td class="py-4 px-4">
+              ${catBadges}
+            </td>
+
+            <!-- 欄位 4：索引狀態 -->
+            <td class="py-4 px-5 whitespace-nowrap">
+              ${a.indexStatus && a.indexStatus !== '未記錄'
+                ? `<span class="text-xs font-medium px-2.5 py-1 rounded-full ${badgeClass}">${a.indexStatus}</span>`
+                : '<span class="text-xs font-medium px-2.5 py-1 rounded-full badge-other">未記錄</span>'}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // 頁面載入時立即呈現內建預設範例資料
+    window.addEventListener('DOMContentLoaded', loadDefaultData);
+  </script>
+</body>
+</html>
