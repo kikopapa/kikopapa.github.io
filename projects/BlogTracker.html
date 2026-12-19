@@ -104,10 +104,10 @@
       <div class="bg-white p-6 rounded-2xl shadow-sm border border-[#E7E4DC] hover:shadow-md transition">
         <div class="flex justify-between items-start">
           <div>
-            <p class="text-xs font-semibold text-[#6E6A60] uppercase tracking-wider">已發布文章 (100 篇目標)</p>
+            <p class="text-xs font-semibold text-[#6E6A60] uppercase tracking-wider">已發布文章 (150 篇目標)</p>
             <h2 class="text-3xl sm:text-4xl font-bold text-[#1E4032] mt-2">
               <span id="kpiPublished">0</span>
-              <span class="text-sm font-normal text-[#8E8A7E]">/ 100 篇</span>
+              <span class="text-sm font-normal text-[#8E8A7E]">/ 150 篇</span>
             </h2>
           </div>
           <div class="w-12 h-12 rounded-2xl bg-[#EBF5F0] flex items-center justify-center text-2xl">🎯</div>
@@ -537,8 +537,8 @@
       document.getElementById('kpiPublished').textContent = count;
       document.getElementById('kpiProgressBar').style.width = `${pct}%`;
       document.getElementById('kpiProgressText').textContent = count >= 100
-        ? '🎉 恭喜達成 100 篇文章里程碑！'
-        : `距離 100 篇目標還差 ${100 - count} 篇（已完成 ${pct}%）`;
+        ? '🎉 恭喜達成 150 篇文章里程碑！'
+        : `距離 150 篇目標還差 ${150 - count} 篇（已完成 ${pct}%）`;
 
       const indexedCount = allArticles.filter(a => a.indexStatus.includes('已編入索引')).length;
       const unindexedCount = allArticles.filter(a => a.indexStatus.includes('未建立')).length;
