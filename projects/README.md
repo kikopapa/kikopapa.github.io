@@ -12,7 +12,7 @@
 
 ## 工具列表
 
-### 💰 理財與現金流
+## 💰 理財與現金流
 
 ### 🎮 [FIRE 模擬器](https://kikopapa.github.io/projects/fire-simulator.html)
 
@@ -87,7 +87,7 @@
 * **資料保存**：紀錄保存在目前裝置的瀏覽器，不會上傳至伺服器
 * **搭配文章**：[我的理財之路（三）：整理錢包](https://kikopapa-tw.blogspot.com/2021/09/organize-wallet.html)
 
-### 🧒 親子與兒童學習
+## 🧒 親子與兒童學習
 
 ### 🎮 [FIRE 模擬器・小孩版（種出我的錢果樹）](https://kikopapa.github.io/projects/kids-money-tree.html)
 
@@ -122,7 +122,7 @@
 
 **適合**：對宇宙、科普與文明發展有興趣的孩子
 
-### ♟️ 圍棋與教學
+## ♟️ 圍棋與教學
 
 ### 🧩 [圍棋大冒險：打怪升級之路](https://storage.googleapis.com/gopairing/kikopapa-go-study-tracker-cloud.html)
 
@@ -166,7 +166,7 @@
 
 **適合**：圍棋愛好者、想挑戰的朋友
 
-### 🧭 個人成長與工作
+## 🧭 個人成長與工作
 
 ### 🗂️ [KIKOPAPA 內容戰情室（Blog Tracker）](https://kikopapa.github.io/projects/BlogTracker.html)
 
