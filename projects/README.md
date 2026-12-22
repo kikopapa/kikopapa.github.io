@@ -124,6 +124,23 @@
 
 ### ♟️ 圍棋與教學
 
+### 🧩 [圍棋大冒險：打怪升級之路](https://storage.googleapis.com/gopairing/kikopapa-go-study-tracker-cloud.html)
+
+把孩子的圍棋作題練習轉化為闖關與升級任務，透過等級色彩、完成進度與視覺化回饋，幫助孩子建立持續練習的節奏。
+
+**適合**：正在學習圍棋、需要培養穩定作題習慣的孩子與家長
+
+* **學習進度**：依題目級別追蹤作題完成情況，從 G19 到 G1 逐步挑戰
+* **遊戲化回饋**：以不同階級色彩呈現進度，完成階段目標後自動收合已過關區塊
+* **資料保存**：練習進度儲存在瀏覽器中
+* **搭配文章**：[孩子作題總是三分鐘熱度？我把圍棋練習變成「打怪升級」](https://www.kikopapa.com/2026/02/go-study-tracker-for-kids.html)
+
+### 📊 [學生等級看板](https://storage.googleapis.com/go-tracker/student-level-board.html)
+
+集中查看學生的圍棋等級資訊，方便教學時掌握學生目前的級位狀況。
+
+**適合**：圍棋老師、需要掌握學生等級的教學現場
+
 ### 🗺️ [兒童圍棋學習冒險地圖](https://kikopapa.github.io/projects/go-learning-map-plus.html)
 
 把兒童圍棋的學習路徑做成地圖，讓孩子看得到自己走到哪裡、下一站去哪。
