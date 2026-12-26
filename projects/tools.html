@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#183b32">
+  <meta name="description" content="小樹爸爸 KIKOPAPA 的數位小工具集合：理財、親子學習、圍棋教學與個人成長工具。">
+  <title>數位工具集合｜KIKOPAPA 小樹爸爸</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--ink:#20352e;--muted:#718078;--green:#244b3e;--green2:#376b55;--lime:#c5dc8a;--paper:#f6f7f1;--line:#e5e9df;--white:#fff;--shadow:0 12px 34px rgba(32,53,46,.07)}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.7}
+    a{color:inherit;text-decoration:none}.shell{width:min(1120px,calc(100% - 40px));margin:auto}
+    .hero{background:radial-gradient(circle at 82% 18%,rgba(197,220,138,.19),transparent 28%),linear-gradient(125deg,#17372f,#285342 68%,#376b55);color:#fff;overflow:hidden;position:relative}
+    .hero:after{content:"";position:absolute;width:360px;height:360px;border:1px solid rgba(255,255,255,.09);border-radius:50%;right:-120px;bottom:-230px;box-shadow:0 0 0 34px rgba(255,255,255,.025),0 0 0 70px rgba(255,255,255,.02)}
+    .topbar{height:76px;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1;border-bottom:1px solid rgba(255,255,255,.13)}
+    .brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.08em}.brand-mark{width:38px;height:38px;border-radius:13px;background:var(--lime);color:#183b32;display:grid;place-items:center;font-size:21px}
+    .toplink{font-size:13px;color:#e1ebe3}.toplink:hover{color:var(--lime)}
+    .hero-content{padding:66px 0 72px;max-width:760px;position:relative;z-index:1}.eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--lime);font-weight:700}.hero h1{font-size:clamp(32px,5vw,54px);line-height:1.23;letter-spacing:-.04em;margin:15px 0 16px}.hero p{color:#d5e2d9;font-size:16px;margin:0;max-width:620px}.hero-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}.hero-meta span{border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:6px 12px;font-size:12px;color:#e4eee6}
+    main{padding:48px 0 72px}.intro-row{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:22px}.section-kicker{font-size:11px;letter-spacing:.16em;color:var(--green2);font-weight:800}.intro-row h2{font-size:25px;margin:5px 0 0;letter-spacing:-.03em}.intro-row p{margin:0;color:var(--muted);font-size:13px}
+    .toolbar{display:flex;gap:12px;margin:24px 0 30px;align-items:center}.search-wrap{position:relative;flex:1}.search-wrap span{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:#849188}.search{width:100%;border:1px solid var(--line);background:#fff;border-radius:13px;padding:13px 16px 13px 43px;font:inherit;font-size:14px;outline:none;box-shadow:0 2px 8px rgba(32,53,46,.025)}.search:focus{border-color:#8eaa91;box-shadow:0 0 0 3px rgba(55,107,85,.1)}
+    .count{white-space:nowrap;color:var(--muted);font-size:13px}.category-nav{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:34px}.category-nav a{background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:12px;color:#52645a;transition:.2s}.category-nav a:hover,.category-nav a.active{background:var(--green);border-color:var(--green);color:#fff}
+    .category{margin:0 0 42px;scroll-margin-top:22px}.category-head{display:flex;align-items:center;gap:12px;margin-bottom:17px}.category-icon{width:42px;height:42px;background:#e9efe4;border-radius:14px;display:grid;place-items:center;font-size:21px}.category-head h2{font-size:20px;margin:0;letter-spacing:-.02em}.category-head p{margin:1px 0 0;color:var(--muted);font-size:12px}
+    .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.tool-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:21px 22px 18px;box-shadow:0 3px 12px rgba(32,53,46,.025);display:flex;flex-direction:column;min-width:0;transition:transform .2s,box-shadow .2s,border-color .2s}.tool-card:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:#d1ddce}.card-top{display:flex;gap:12px;align-items:flex-start}.tool-icon{width:43px;height:43px;flex:0 0 43px;border-radius:13px;background:#f0f4eb;display:grid;place-items:center;font-size:22px}.tool-card h3{font-size:16px;line-height:1.45;margin:1px 0 4px;font-weight:700}.tool-card h3 a:hover{color:var(--green2)}.card-category{font-size:11px;color:#829087}.summary{font-size:13px;color:#59675f;margin:15px 0 12px}.suitable{font-size:12px;color:#536c5c;background:#f4f7f0;border-radius:9px;padding:8px 10px;margin:0 0 12px}.suitable strong{color:#315741}.details{font-size:12px;color:#69766e;padding-left:18px;margin:0 0 16px}.details li{margin:4px 0}.card-links{display:flex;gap:12px;flex-wrap:wrap;margin-top:auto;padding-top:12px;border-top:1px solid #eef0eb}.card-links a{font-size:12px;color:var(--green2);font-weight:700}.card-links a:hover{text-decoration:underline}.empty{display:none;text-align:center;background:#fff;border:1px dashed #ccd6ca;border-radius:16px;padding:35px;color:var(--muted)}
+    .status{font-size:12px;color:var(--muted);text-align:center;padding:15px}.status.error{color:#a34d3e}.footer{background:#eaf0e7;border-top:1px solid #dfe7dc;padding:30px 0;color:#5e6d63;font-size:12px}.footer-inner{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}.footer strong{color:var(--ink)}.footer a{color:var(--green2);font-weight:700}.hidden{display:none!important}
+    @media(max-width:700px){.shell{width:min(100% - 30px,1120px)}.hero-content{padding:49px 0 54px}.hero p{font-size:14px}.intro-row{display:block}.intro-row p{margin-top:7px}.toolbar{align-items:stretch}.count{display:none}.cards{grid-template-columns:1fr}.category{margin-bottom:34px}.tool-card{padding:18px}.toplink{font-size:12px}}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="shell">
+      <nav class="topbar" aria-label="主要導覽">
+        <a class="brand" href="https://www.kikopapa.com/" aria-label="KIKOPAPA 首頁"><span class="brand-mark">🌱</span><span>KIKOPAPA</span></a>
+        <a class="toplink" href="https://www.kikopapa.com/p/about-kikopapa.html">認識小樹爸爸 ↗</a>
+      </nav>
+      <div class="hero-content">
+        <div class="eyebrow">KIKOPAPA · DIGITAL PLAYGROUND</div>
+        <h1>把想法，變成<br>可以使用的工具。</h1>
+        <p>小樹爸爸的數位小工具集合地。從理財、親子學習到圍棋教學，把生活中的想法，慢慢做成能實際使用的數位作品。</p>
+        <div class="hero-meta"><span>理財與現金流</span><span>親子與兒童學習</span><span>圍棋與教學</span><span>個人成長與工作</span></div>
+      </div>
+    </div>
+  </header>
+  <main class="shell">
+    <div class="intro-row">
+      <div><div class="section-kicker">EXPLORE THE TOOLS</div><h2>探索數位工具</h2></div>
+      <p>不用安裝，點選工具即可開始使用。</p>
+    </div>
+    <div class="toolbar">
+      <label class="search-wrap"><span aria-hidden="true">⌕</span><input id="search" class="search" type="search" placeholder="搜尋工具名稱、功能或關鍵字…" autocomplete="off" aria-label="搜尋工具"></label>
+      <div class="count" id="count" aria-live="polite">載入工具中…</div>
+    </div>
+    <nav class="category-nav" id="categoryNav" aria-label="工具分類"></nav>
+    <div id="catalog" aria-live="polite"><div class="status">正在從 GitHub 讀取最新工具清單…</div></div>
+    <div class="empty" id="empty">找不到符合條件的工具，試試其他關鍵字。</div>
+    <div class="status" id="loadStatus"></div>
+  </main>
+  <footer class="footer"><div class="shell footer-inner"><div><strong>小樹爸爸 KIKOPAPA</strong> · 把想法做成能使用的作品</div><div>資料來源：<a href="https://kikopapa.github.io/projects/README.md" target="_blank" rel="noopener">GitHub README.md ↗</a>　|　<a href="https://www.kikopapa.com/" target="_blank" rel="noopener">部落格 ↗</a></div></div></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+  <script>
+    (() => {
+      const README_URL = './README.md';
+      const catalog = document.getElementById('catalog');
+      const nav = document.getElementById('categoryNav');
+      const search = document.getElementById('search');
+      const count = document.getElementById('count');
+      const empty = document.getElementById('empty');
+      const status = document.getElementById('loadStatus');
+      let cards = [];
+
+      const cleanText = (node) => (node?.textContent || '').replace(/\s+/g, ' ').trim();
+      const safeHref = (href) => {
+        try { const url = new URL(href, location.href); return ['http:', 'https:'].includes(url.protocol) ? url.href : '#'; }
+        catch { return '#'; }
+      };
+      const iconFrom = (text) => (text.match(/^\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*/u) || ['🧩'])[0];
+      const slug = (text, index) => `category-${index}-${text.replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'')}`;
+
+      function parseReadme(markdown) {
+        const rendered = DOMPurify.sanitize(marked.parse(markdown));
+        const doc = new DOMParser().parseFromString(rendered, 'text/html');
+        const sections = [];
+        let current = null;
+        [...doc.body.children].forEach(node => {
+          if (node.tagName === 'H2') {
+            const heading = cleanText(node);
+            // 只把含有工具項目的 H2 當作工具分類，排除使用說明、作者等一般章節。
+            current = { title: heading, id: slug(heading, sections.length), tools: [] };
+            sections.push(current);
+          } else if (node.tagName === 'H3' && current) {
+            const link = node.querySelector('a[href]');
+            if (!link) return;
+            const title = cleanText(link);
+            const href = safeHref(link.getAttribute('href'));
+            const tool = { title, href, icon: iconFrom(cleanText(node)), nodes: [] };
+            current.tools.push(tool);
+            tool.nodes = [];
+            tool._collecting = true;
+          } else if (current && current.tools.length) {
+            const last = current.tools[current.tools.length - 1];
+            if (node.tagName === 'H2' || node.tagName === 'H3') return;
+            last.nodes.push(node.cloneNode(true));
+          }
+        });
+        return sections.filter(section => section.tools.length);
+      }
+
+      function buildCard(tool, categoryTitle) {
+        const body = document.createElement('div');
+        tool.nodes.forEach(node => body.appendChild(node));
+        const paragraphs = [...body.querySelectorAll('p')];
+        const summaryNode = paragraphs.find(p => !/^適合\s*[：:]/.test(cleanText(p)));
+        const suitableNode = paragraphs.find(p => /^適合\s*[：:]/.test(cleanText(p)));
+        const lists = [...body.querySelectorAll('ul,ol')];
+        const articleLinks = [...body.querySelectorAll('a[href]')].filter(a => !a.closest('li') || /搭配文章/.test(cleanText(a.parentElement)));
+        const card = document.createElement('article');
+        card.className = 'tool-card';
+        card.dataset.search = `${tool.title} ${categoryTitle} ${cleanText(body)}`.toLocaleLowerCase();
+
+        const top = document.createElement('div'); top.className = 'card-top';
+        const icon = document.createElement('div'); icon.className = 'tool-icon'; icon.textContent = tool.icon;
+        const titleWrap = document.createElement('div');
+        const h3 = document.createElement('h3'); const titleLink = document.createElement('a');
+        titleLink.href = tool.href; titleLink.target = '_blank'; titleLink.rel = 'noopener'; titleLink.textContent = tool.title;
+        h3.appendChild(titleLink);
+        const category = document.createElement('div'); category.className = 'card-category'; category.textContent = categoryTitle;
+        titleWrap.append(h3, category); top.append(icon, titleWrap); card.appendChild(top);
+
+        if (summaryNode) { const p = document.createElement('p'); p.className = 'summary'; p.innerHTML = DOMPurify.sanitize(summaryNode.innerHTML); card.appendChild(p); }
+        if (suitableNode) { const p = document.createElement('p'); p.className = 'suitable'; p.innerHTML = DOMPurify.sanitize(suitableNode.innerHTML); p.innerHTML = p.innerHTML.replace(/^\s*<strong>適合<\/strong>/, '<strong>適合</strong>'); card.appendChild(p); }
+        if (lists.length) {
+          const list = document.createElement('ul'); list.className = 'details';
+          lists.forEach(sourceList => [...sourceList.children].forEach(li => {
+            const item = document.createElement('li'); item.innerHTML = DOMPurify.sanitize(li.innerHTML); list.appendChild(item);
+          }));
+          card.appendChild(list);
+        }
+        [...body.querySelectorAll('blockquote')].forEach(sourceNote => {
+          const note = document.createElement('p'); note.className = 'suitable';
+          note.innerHTML = DOMPurify.sanitize(sourceNote.innerHTML);
+          card.appendChild(note);
+        });
+        if (articleLinks.length) {
+          const links = document.createElement('div'); links.className = 'card-links';
+          articleLinks.forEach(a => {
+            const link = document.createElement('a'); link.href = safeHref(a.getAttribute('href')); link.target = '_blank'; link.rel = 'noopener';
+            link.textContent = `閱讀延伸：${cleanText(a)}`; links.appendChild(link);
+          });
+          card.appendChild(links);
+        }
+        return card;
+      }
+
+      function render(sections) {
+        catalog.innerHTML = ''; nav.innerHTML = ''; cards = [];
+        sections.forEach((section, index) => {
+          const sectionEl = document.createElement('section'); sectionEl.className = 'category'; sectionEl.id = section.id;
+          const head = document.createElement('div'); head.className = 'category-head';
+          const icon = document.createElement('div'); icon.className = 'category-icon'; icon.textContent = iconFrom(section.title);
+          const titleWrap = document.createElement('div'); const h2 = document.createElement('h2'); h2.textContent = section.title.replace(/^\p{Extended_Pictographic}\s*/u,'');
+          const sub = document.createElement('p'); sub.textContent = `${section.tools.length} 項工具`;
+          titleWrap.append(h2, sub); head.append(icon, titleWrap);
+          const grid = document.createElement('div'); grid.className = 'cards';
+          section.tools.forEach(tool => { const card = buildCard(tool, section.title); grid.appendChild(card); cards.push(card); });
+          sectionEl.append(head, grid); catalog.appendChild(sectionEl);
+          const navLink = document.createElement('a'); navLink.href = `#${section.id}`; navLink.textContent = section.title; if (index === 0) navLink.classList.add('active'); nav.appendChild(navLink);
+        });
+        filterCards();
+        const total = cards.length;
+        count.textContent = `共 ${total} 項工具`;
+        status.textContent = `清單已同步載入 · ${new Date().toLocaleString('zh-TW')}`;
+      }
+
+      function filterCards() {
+        const keyword = search.value.trim().toLocaleLowerCase();
+        let visible = 0;
+        document.querySelectorAll('.category').forEach(section => {
+          let sectionVisible = 0;
+          section.querySelectorAll('.tool-card').forEach(card => {
+            const show = !keyword || card.dataset.search.includes(keyword);
+            card.classList.toggle('hidden', !show);
+            if (show) { visible++; sectionVisible++; }
+          });
+          section.classList.toggle('hidden', sectionVisible === 0);
+        });
+        empty.style.display = visible ? 'none' : 'block';
+        count.textContent = keyword ? `找到 ${visible} 項工具` : `共 ${cards.length} 項工具`;
+      }
+
+      async function load() {
+        try {
+          if (!window.marked || !window.DOMPurify) throw new Error('Markdown 元件載入失敗，請確認網路連線後重新整理。');
+          const response = await fetch(`${README_URL}?v=${Date.now()}`, { cache: 'no-store' });
+          if (!response.ok) throw new Error(`GitHub 回應異常（${response.status}）。`);
+          const markdown = await response.text();
+          const sections = parseReadme(markdown);
+          if (!sections.length) throw new Error('讀取成功，但找不到符合格式的工具分類。請確認 README 的分類使用 ##、工具名稱使用 ###。');
+          render(sections);
+        } catch (error) {
+          catalog.innerHTML = `<div class="status error">無法載入工具清單：${String(error.message).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}<br>請稍後重新整理，或直接前往 <a href="https://kikopapa.github.io/projects/README.md" target="_blank" rel="noopener">README.md</a> 查看工具。</div>`;
+          count.textContent = '載入失敗';
+        }
+      }
+
+      search.addEventListener('input', filterCards);
+      nav.addEventListener('click', event => {
+        const link = event.target.closest('a'); if (!link) return;
+        nav.querySelectorAll('a').forEach(a => a.classList.toggle('active', a === link));
+      });
+      load();
+    })();
+  </script>
+</body>
+</html>
