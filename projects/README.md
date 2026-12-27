@@ -10,10 +10,6 @@
 
 ---
 
----
-
----
-
 ## 💰 理財與現金流
 
 ### 🛤️ [從零開始的 FIRE 實踐指南](https://kikopapa.github.io/projects/fire-roadmap-v2.html)
