@@ -166,6 +166,18 @@
 
 **適合**：圍棋老師、需要掌握學生等級的教學現場
 
+### 🧑‍🎓 [學生管理系統](https://storage.googleapis.com/go-tracker/student-progress_v5.html)
+
+結合 Google Sheets 與自動化腳本，集中管理學生資料與學習進度。
+
+**適合**：需要管理學生名單、追蹤學習進度的圍棋老師
+
+### 🎲 [對戰抽籤系統](https://github.com/kikopapa/GoPairingTool)
+
+協助安排圍棋對戰配對與抽籤，讓課堂活動或棋聚更有效率。
+
+**適合**：圍棋老師、棋聚與對弈活動主辦者
+
 ### 🗺️ [兒童圍棋學習冒險地圖](https://kikopapa.github.io/projects/go-learning-map-plus.html)
 
 把兒童圍棋的學習路徑做成地圖，讓孩子看得到自己走到哪裡、下一站去哪。
@@ -191,6 +203,18 @@
 把 2030 年的目標視覺化，放在部落格選單中，幫助自己持續對焦。
 
 **適合**：想盤點人生與財務目標的人
+
+### 🧭 [曼陀羅計畫表](https://storage.googleapis.com/go-tracker/mandala-chart_v3.html)
+
+以九宮格方式拆解核心目標，從中心願景延伸出八個面向，整理具體行動方向。
+
+**適合**：想拆解目標、整理年度計畫與行動步驟的人
+
+### 🗓️ [年度目標與主要事件看板](https://storage.googleapis.com/gopairing/kikopapa2026-yearly-roadmap.html)
+
+集中呈現年度目標與重要事件，透過看板掌握年度安排與執行進度。
+
+**適合**：想追蹤年度目標、整理重要事件的人
 
 ### 🧳 [數位游牧新手清單](https://kikopapa.github.io/projects/freelance-starter-checklist.html)
 
