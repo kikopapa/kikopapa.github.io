@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>每日心靈雞湯｜KIKOPAPA</title>
+    <title>每日心靈雞湯｜小樹爸爸 KIKOPAPA</title>
     <!-- 引入 Google Fonts：人文襯線體 (金句) + 現代無襯線體 (UI) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,7 +12,7 @@
         :root {
             --bg-gradient: linear-gradient(135deg, #f0f4f8 0%, #e6eeef 100%);
             --card-bg: rgba(255, 255, 255, 0.92);
-            --card-border: rgba(255, 255, 255, 0.6);
+            --card-border: rgba(255, 255, 255, 0.65);
             --text-primary: #1e293b;
             --text-secondary: #64748b;
             --accent-color: #2b9d92; /* 沉穩青綠色 */
@@ -56,7 +56,7 @@
             transition: background 0.4s ease, color 0.4s ease;
         }
 
-        /* 主卡片容器 */
+        /* 主卡片容器（寬度升級至 760px） */
         .quote-card {
             position: relative;
             background: var(--card-bg);
@@ -65,7 +65,7 @@
             border: 1px solid var(--card-border);
             border-radius: 24px;
             box-shadow: var(--shadow);
-            max-width: 680px;
+            max-width: 760px;
             width: 100%;
             overflow: hidden;
             transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.4s ease;
@@ -85,14 +85,14 @@
             width: 0%;
             background: var(--accent-color);
             transform-origin: left;
-            transition: width 0.1s linear;
+            transition: width 0.08s linear;
         }
 
         /* 卡片內容區 */
         .quote-body {
             position: relative;
-            padding: 4rem 3.5rem 2.5rem;
-            min-height: 280px;
+            padding: 4.25rem 3.5rem 2.75rem;
+            min-height: 300px;
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -106,7 +106,7 @@
             top: 1.2rem;
             left: 2rem;
             font-family: Georgia, serif;
-            font-size: 6rem;
+            font-size: 6.5rem;
             line-height: 1;
             color: var(--accent-color);
             opacity: 0.12;
@@ -127,7 +127,7 @@
 
         .quote-text {
             font-family: 'Noto Serif TC', serif;
-            font-size: clamp(1.35rem, 3.2vw, 1.85rem);
+            font-size: clamp(1.35rem, 3.2vw, 1.9rem);
             font-weight: 700;
             line-height: 1.75;
             letter-spacing: 0.05em;
@@ -137,7 +137,7 @@
         }
 
         .quote-author {
-            font-size: 1rem;
+            font-size: 1.02rem;
             font-weight: 500;
             color: var(--text-secondary);
             letter-spacing: 0.08em;
@@ -182,14 +182,15 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 1rem 2rem 1.5rem;
+            padding: 1rem 2rem 1.4rem;
             border-top: 1px solid var(--card-border);
+            gap: 0.75rem;
         }
 
         .btn-group {
             display: flex;
             align-items: center;
-            gap: 0.5rem;
+            gap: 0.45rem;
         }
 
         .icon-btn {
@@ -226,74 +227,88 @@
             stroke-linejoin: round;
         }
 
-        .status-badge {
+        /* 播放速度切換按鈕 */
+        .speed-btn {
+            background: transparent;
+            border: 1px solid var(--card-border);
+            color: var(--text-secondary);
+            padding: 0 0.7rem;
+            height: 32px;
+            border-radius: 999px;
             font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .speed-btn:hover {
+            background: var(--btn-hover);
+            color: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+
+        .status-badge {
+            font-size: 0.8rem;
             color: var(--text-secondary);
             letter-spacing: 0.04em;
+            white-space: nowrap;
         }
 
-        /* 頁尾署名 */
+        /* 強化版品牌頁尾（膠囊按鈕 + 圓形 Logo） */
+        .footer {
+            margin-top: 1.75rem;
+            display: inline-flex;
+            align-items: center;
+            padding: 0.4rem 1.15rem 0.4rem 0.45rem;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 999px;
+            box-shadow: 0 4px 15px rgba(15, 23, 42, 0.05);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
 
-/* 強化版品牌頁尾 */
-.footer {
-    margin-top: 1.75rem;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    padding: 0.5rem 1.15rem;
-    background: var(--card-bg);
-    border: 1px solid var(--card-border);
-    border-radius: 999px;
-    box-shadow: 0 4px 15px rgba(15, 23, 42, 0.05);
-    font-size: 0.9rem;
-    color: var(--text-secondary);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
+        .footer:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1);
+        }
 
-.footer:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1);
-}
-
-
-.brand-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    color: var(--accent-color);
-    text-decoration: none;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    transition: opacity 0.2s ease;
-}
-
-.brand-link:hover {
-    opacity: 0.85;
-}
-
-.link-icon {
-    width: 14px;
-    height: 14px;
-    stroke: currentColor;
-    stroke-width: 2.2;
-    fill: none;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-        .footer a {
+        .brand-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
             color: var(--accent-color);
             text-decoration: none;
-            font-weight: 500;
-            transition: opacity 0.2s;
+            font-size: 0.92rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            transition: opacity 0.2s ease;
         }
 
-        .footer a:hover {
-            opacity: 0.8;
-            text-decoration: underline;
+        .brand-link:hover {
+            opacity: 0.88;
         }
 
-        /* 複製成功提示 Toast */
+        .brand-logo {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1.5px solid var(--accent-color);
+            background-color: #ffffff;
+            flex-shrink: 0;
+        }
+
+        .link-icon {
+            width: 14px;
+            height: 14px;
+            stroke: currentColor;
+            stroke-width: 2.2;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* 提示訊息 Toast */
         .toast {
             position: fixed;
             bottom: 2rem;
@@ -310,6 +325,7 @@
             pointer-events: none;
             transition: all 0.3s ease;
             z-index: 100;
+            white-space: nowrap;
         }
 
         .toast.show {
@@ -320,7 +336,7 @@
         /* 手機版適配 */
         @media (max-width: 600px) {
             .quote-body {
-                padding: 3.5rem 1.8rem 2rem;
+                padding: 3.5rem 1.6rem 2rem;
                 min-height: 240px;
             }
             .quote-mark {
@@ -329,7 +345,15 @@
                 font-size: 4.5rem;
             }
             .controls {
-                padding: 0.85rem 1.25rem 1.2rem;
+                padding: 0.85rem 1rem 1.15rem;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            .status-badge {
+                order: -1;
+                width: 100%;
+                text-align: center;
+                margin-bottom: 0.25rem;
             }
         }
     </style>
@@ -364,7 +388,6 @@
                     <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
                 </button>
                 <button class="icon-btn" id="play-pause-btn" title="暫停 / 播放">
-                    <!-- 預設顯示暫停圖示 -->
                     <svg id="pause-icon" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
                     <svg id="play-icon" viewBox="0 0 24 24" style="display:none;"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
                 </button>
@@ -376,9 +399,16 @@
             <span class="status-badge" id="status-badge">連線雲端中...</span>
 
             <div class="btn-group">
-                <button class="icon-btn" id="copy-btn" title="複製這句話">
+                <button class="speed-btn" id="speed-btn" title="切換自動輪播秒數">9s</button>
+
+                <button class="icon-btn" id="copy-btn" title="複製文字">
                     <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
                 </button>
+
+                <button class="icon-btn" id="download-btn" title="下載金句圖卡 (PNG)">
+                    <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                </button>
+
                 <button class="icon-btn" id="theme-btn" title="切換深淺色模式">
                     <svg id="moon-icon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
                     <svg id="sun-icon" viewBox="0 0 24 24" style="display:none;"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
@@ -387,21 +417,30 @@
         </div>
     </main>
 
-<footer class="footer">
-    <span class="footer-label">每日心靈雞湯</span>
-    <span class="footer-divider">·</span>
-    <a href="https://www.kikopapa.com" target="_blank" rel="noopener" class="brand-link">
-        小樹爸爸｜KIKOPAPA
-        <svg viewBox="0 0 24 24" class="link-icon"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
-    </a>
-</footer>
+    <!-- 強化版品牌頁尾 -->
+    <footer class="footer">
+        <a href="https://www.kikopapa.com" target="_blank" rel="noopener" class="brand-link">
+            <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhxH_TvUQtMQKk-unqcpKvH2M9mxITb-b73cAVgIYkEliXTiT3ae9nnBGewu04EV-jOFBoXfH3RSJ1dY5GFCm5uUf9nfS262xZyqN6gwsbL1hRHJcbzxAPn7fwyo5mNQB1076KvYkQJpfryybc22okP-vtuPOi7-gSzgPAppjO1EiWhJgbZ7IZJv8yXDOpn/s1600-rw/GreenLogo_center_KIKOPAPA.png"
+                 alt="KIKOPAPA Logo"
+                 class="brand-logo" />
+            <span>小樹爸爸｜KIKOPAPA</span>
+            <svg viewBox="0 0 24 24" class="link-icon"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+        </a>
+    </footer>
 
     <div class="toast" id="toast">已複製金句到剪貼簿</div>
 
     <script>
         const csvUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS2sQi0ZwUZp-gfd2QaBa7mP0VRlG7yuAXm8lzawbctnhzsMBSukUqVKtQKDMik_oetgFnST-L96kAf/pub?output=csv';
+        const LOGO_URL = 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhxH_TvUQtMQKk-unqcpKvH2M9mxITb-b73cAVgIYkEliXTiT3ae9nnBGewu04EV-jOFBoXfH3RSJ1dY5GFCm5uUf9nfS262xZyqN6gwsbL1hRHJcbzxAPn7fwyo5mNQB1076KvYkQJpfryybc22okP-vtuPOi7-gSzgPAppjO1EiWhJgbZ7IZJv8yXDOpn/s1600-rw/GreenLogo_center_KIKOPAPA.png';
         const CACHE_KEY = 'kiko_quotes_cache_v1';
-        const INTERVAL_MS = 6000; // 每 6 秒切換一句
+        const SPEED_OPTIONS = [6000, 9000, 12000];
+
+        let speedIndex = Number(localStorage.getItem('kiko_quote_speed_idx'));
+        if (isNaN(speedIndex) || speedIndex < 0 || speedIndex >= SPEED_OPTIONS.length) {
+            speedIndex = 1; // 預設 9s
+        }
+        let INTERVAL_MS = SPEED_OPTIONS[speedIndex];
 
         let quotesDatabase = [];
         let history = [];
@@ -429,10 +468,15 @@
         const playPauseBtn = document.getElementById('play-pause-btn');
         const pauseIcon = document.getElementById('pause-icon');
         const playIcon = document.getElementById('play-icon');
+        const speedBtn = document.getElementById('speed-btn');
         const copyBtn = document.getElementById('copy-btn');
+        const downloadBtn = document.getElementById('download-btn');
         const themeBtn = document.getElementById('theme-btn');
         const moonIcon = document.getElementById('moon-icon');
         const sunIcon = document.getElementById('sun-icon');
+
+        // 初始化速度按鈕文字
+        speedBtn.innerText = `${INTERVAL_MS / 1000}s`;
 
         // 強化版 CSV 行解析器（支援英文逗號與雙引號）
         function parseCSVLine(line) {
@@ -461,7 +505,6 @@
 
         // 讀取並解析雲端 CSV
         async function fetchQuotesFromCloud() {
-            // 1. 先嘗試讀取本地快取秒開顯示
             const cached = localStorage.getItem(CACHE_KEY);
             if (cached) {
                 try {
@@ -474,7 +517,6 @@
                 } catch (e) { /* 忽略快取損毀 */ }
             }
 
-            // 2. 背景連線最新雲端資料
             try {
                 const response = await fetch(csvUrl);
                 if (!response.ok) throw new Error('Network error');
@@ -544,14 +586,12 @@
             elapsed = 0;
             updateProgressBar();
 
-            // 若之前有按「上一句」，則優先往前瀏覽歷史
             if (historyPointer < history.length - 1) {
                 historyPointer++;
                 renderQuote(quotesDatabase[history[historyPointer]]);
                 return;
             }
 
-            // 隨機抽選且盡量避免連續重複同一句
             let randomIndex;
             do {
                 randomIndex = Math.floor(Math.random() * quotesDatabase.length);
@@ -595,6 +635,34 @@
             setTimeout(() => toastEl.classList.remove('show'), 2200);
         }
 
+        // 中文自動斷行工具
+        function wrapText(ctx, text, maxWidth) {
+            const lines = [];
+            let currentLine = '';
+            for (let i = 0; i < text.length; i++) {
+                const testLine = currentLine + text[i];
+                if (ctx.measureText(testLine).width > maxWidth && currentLine.length > 0) {
+                    lines.push(currentLine);
+                    currentLine = text[i];
+                } else {
+                    currentLine = testLine;
+                }
+            }
+            if (currentLine) lines.push(currentLine);
+            return lines;
+        }
+
+        // 安全載入跨域圖片（供 Canvas 使用）
+        function loadImage(url) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.onload = () => resolve(img);
+                img.onerror = () => resolve(null);
+                img.src = url;
+            });
+        }
+
         // 事件綁定
         nextBtn.addEventListener('click', showNextQuote);
         prevBtn.addEventListener('click', showPrevQuote);
@@ -604,6 +672,16 @@
             pauseIcon.style.display = isPaused ? 'none' : 'block';
             playIcon.style.display = isPaused ? 'block' : 'none';
             playPauseBtn.title = isPaused ? '繼續播放' : '暫停';
+        });
+
+        speedBtn.addEventListener('click', () => {
+            speedIndex = (speedIndex + 1) % SPEED_OPTIONS.length;
+            INTERVAL_MS = SPEED_OPTIONS[speedIndex];
+            speedBtn.innerText = `${INTERVAL_MS / 1000}s`;
+            localStorage.setItem('kiko_quote_speed_idx', speedIndex);
+            elapsed = 0;
+            updateProgressBar();
+            showToast(`已切換為每 ${INTERVAL_MS / 1000} 秒自動播放`);
         });
 
         quoteCard.addEventListener('mouseenter', () => { isHovered = true; });
@@ -618,6 +696,136 @@
             } catch {
                 showToast('複製失敗，請手動選取文字');
             }
+        });
+
+        // 下載含圓形 Logo 的高解析度金句圖卡 (1080x1080 PNG)
+        downloadBtn.addEventListener('click', async () => {
+            if (!currentQuote) return;
+            showToast('正在產生高解析度圖卡...');
+
+            if (document.fonts) {
+                await document.fonts.ready;
+            }
+
+            const canvas = document.createElement('canvas');
+            const size = 1080;
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+
+            // 背景漸層
+            const bgGrad = ctx.createLinearGradient(0, 0, size, size);
+            if (isDark) {
+                bgGrad.addColorStop(0, '#0f172a');
+                bgGrad.addColorStop(1, '#1e293b');
+            } else {
+                bgGrad.addColorStop(0, '#f0f4f8');
+                bgGrad.addColorStop(1, '#e6eeef');
+            }
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, size, size);
+
+            // 圓角主卡片
+            const pad = 80;
+            const cardW = size - pad * 2;
+            const cardH = size - pad * 2;
+            ctx.fillStyle = isDark ? 'rgba(30, 41, 59, 0.95)' : 'rgba(255, 255, 255, 0.96)';
+            ctx.shadowColor = isDark ? 'rgba(0,0,0,0.45)' : 'rgba(15, 23, 42, 0.08)';
+            ctx.shadowBlur = 40;
+            ctx.shadowOffsetY = 16;
+            ctx.beginPath();
+            ctx.roundRect(pad, pad, cardW, cardH, 40);
+            ctx.fill();
+            ctx.shadowColor = 'transparent';
+
+            // 頂部強調色裝飾線
+            const accent = isDark ? '#4fd1c5' : '#2b9d92';
+            ctx.fillStyle = accent;
+            ctx.beginPath();
+            ctx.roundRect(pad, pad, cardW, 10, [40, 40, 0, 0]);
+            ctx.fill();
+
+            // 大引號裝飾
+            ctx.fillStyle = accent;
+            ctx.globalAlpha = 0.14;
+            ctx.font = 'bold 200px Georgia, serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('“', pad + 56, pad + 210);
+            ctx.globalAlpha = 1;
+
+            // 金句主文（依字數自動調整字級）
+            const textMaxWidth = cardW - 140;
+            const fontSize = currentQuote.text.length > 60 ? 44 : (currentQuote.text.length > 35 ? 50 : 58);
+            ctx.font = `700 ${fontSize}px "Noto Serif TC", serif`;
+            const lines = wrapText(ctx, currentQuote.text, textMaxWidth);
+            const lineHeight = fontSize * 1.7;
+            const totalTextHeight = lines.length * lineHeight;
+            const startY = (size / 2) - (totalTextHeight / 2) + (fontSize * 0.25);
+
+            ctx.fillStyle = isDark ? '#f1f5f9' : '#1e293b';
+            ctx.textAlign = 'center';
+            lines.forEach((line, idx) => {
+                ctx.fillText(line, size / 2, startY + idx * lineHeight);
+            });
+
+            // 作者出處
+            const authorY = startY + totalTextHeight + 48;
+            ctx.font = '500 30px "Noto Sans TC", sans-serif';
+            ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
+            ctx.fillText(`— ${currentQuote.author}`, size / 2, authorY);
+
+            // 底部圓形 Logo 與品牌浮水印
+            const logoImg = await loadImage(LOGO_URL);
+            const footerBaseY = size - pad - 60;
+
+            if (logoImg) {
+                const logoSize = 54;
+                const logoX = (size / 2) - 180;
+                const logoY = footerBaseY - logoSize / 2;
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(logoX + logoSize / 2, logoY + logoSize / 2, logoSize / 2, 0, Math.PI * 2);
+                ctx.closePath();
+                ctx.clip();
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(logoX, logoY, logoSize, logoSize);
+                ctx.drawImage(logoImg, logoX, logoY, logoSize, logoSize);
+                ctx.restore();
+
+                ctx.strokeStyle = accent;
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(logoX + logoSize / 2, logoY + logoSize / 2, logoSize / 2, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.textAlign = 'left';
+                ctx.font = '600 26px "Noto Sans TC", sans-serif';
+                ctx.fillStyle = accent;
+                ctx.fillText('小樹爸爸｜KIKOPAPA', logoX + logoSize + 18, footerBaseY - 4);
+
+                ctx.font = '400 20px "Noto Sans TC", sans-serif';
+                ctx.fillStyle = isDark ? '#64748b' : '#94a3b8';
+                ctx.fillText('www.kikopapa.com', logoX + logoSize + 18, footerBaseY + 24);
+            } else {
+                ctx.textAlign = 'center';
+                ctx.font = '600 26px "Noto Sans TC", sans-serif';
+                ctx.fillStyle = accent;
+                ctx.fillText('小樹爸爸｜KIKOPAPA', size / 2, size - pad - 70);
+
+                ctx.font = '400 20px "Noto Sans TC", sans-serif';
+                ctx.fillStyle = isDark ? '#64748b' : '#94a3b8';
+                ctx.fillText('www.kikopapa.com', size / 2, size - pad - 36);
+            }
+
+            // 觸發下載 PNG
+            const link = document.createElement('a');
+            const safeAuthor = currentQuote.author.replace(/[\\/:*?"<>|]/g, '_');
+            link.download = `KIKOPAPA-金句-${safeAuthor}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast('金句圖卡已下載！');
         });
 
         // 主題切換（記憶偏好）
