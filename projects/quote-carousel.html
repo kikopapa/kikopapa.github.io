@@ -15,7 +15,7 @@
             --card-border: rgba(255, 255, 255, 0.65);
             --text-primary: #1e293b;
             --text-secondary: #64748b;
-            --accent-color: #2b9d92; /* 沉穩青綠色 */
+            --accent-color: #2b9d92;
             --accent-soft: rgba(43, 157, 146, 0.12);
             --btn-hover: #f1f5f9;
             --shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
@@ -41,6 +41,7 @@
             box-sizing: border-box;
             margin: 0;
             padding: 0;
+            -webkit-tap-highlight-color: transparent;
         }
 
         body {
@@ -56,7 +57,7 @@
             transition: background 0.4s ease, color 0.4s ease;
         }
 
-        /* 主卡片容器（寬度升級至 760px） */
+        /* 主卡片容器（寬度 760px） */
         .quote-card {
             position: relative;
             background: var(--card-bg);
@@ -68,6 +69,7 @@
             max-width: 760px;
             width: 100%;
             overflow: hidden;
+            cursor: pointer;
             transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.4s ease;
         }
 
@@ -88,10 +90,10 @@
             transition: width 0.08s linear;
         }
 
-        /* 卡片內容區 */
+        /* 卡片內容區：微調底部留白，讓工具列隱藏時金句更垂直置中 */
         .quote-body {
             position: relative;
-            padding: 4.25rem 3.5rem 2.75rem;
+            padding: 4.5rem 3.5rem 1.75rem;
             min-height: 300px;
             display: flex;
             flex-direction: column;
@@ -177,28 +179,40 @@
             100% { background-position: -200% 0; }
         }
 
-        /* 底部控制列 */
+        /* 底部控制列：平時完全隱藏、無分隔線，輕點卡片才柔和浮現 */
         .controls {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 1rem 2rem 1.4rem;
-            border-top: 1px solid var(--card-border);
+            padding: 0.75rem 2rem 1.35rem;
+            border-top: none;
             gap: 0.75rem;
+            opacity: 0;
+            transform: translateY(6px);
+            transition: opacity 0.35s ease, transform 0.35s ease;
+            pointer-events: none;
+            cursor: default;
+        }
+
+        .quote-card.show-controls .controls {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
         }
 
         .btn-group {
             display: flex;
             align-items: center;
-            gap: 0.45rem;
+            gap: 0.5rem;
         }
 
+        /* 加大按鈕尺寸至 44px，更適合教室大螢幕手指觸控 */
         .icon-btn {
             background: transparent;
             border: 1px solid transparent;
             color: var(--text-secondary);
-            width: 38px;
-            height: 38px;
+            width: 44px;
+            height: 44px;
             border-radius: 50%;
             display: inline-flex;
             justify-content: center;
@@ -207,19 +221,19 @@
             transition: all 0.2s ease;
         }
 
-        .icon-btn:hover {
+        .icon-btn:hover,
+        .icon-btn:active {
             background: var(--btn-hover);
             color: var(--accent-color);
-            transform: translateY(-1px);
         }
 
         .icon-btn:active {
-            transform: scale(0.95);
+            transform: scale(0.92);
         }
 
         .icon-btn svg {
-            width: 18px;
-            height: 18px;
+            width: 20px;
+            height: 20px;
             stroke: currentColor;
             stroke-width: 2;
             fill: none;
@@ -232,23 +246,24 @@
             background: transparent;
             border: 1px solid var(--card-border);
             color: var(--text-secondary);
-            padding: 0 0.7rem;
-            height: 32px;
+            padding: 0 0.85rem;
+            height: 36px;
             border-radius: 999px;
-            font-size: 0.78rem;
+            font-size: 0.85rem;
             font-weight: 600;
             cursor: pointer;
             transition: all 0.2s ease;
         }
 
-        .speed-btn:hover {
+        .speed-btn:hover,
+        .speed-btn:active {
             background: var(--btn-hover);
             color: var(--accent-color);
             border-color: var(--accent-color);
         }
 
         .status-badge {
-            font-size: 0.8rem;
+            font-size: 0.82rem;
             color: var(--text-secondary);
             letter-spacing: 0.04em;
             white-space: nowrap;
@@ -332,35 +347,11 @@
             opacity: 1;
             transform: translateX(-50%) translateY(0);
         }
-
-        /* 手機版適配 */
-        @media (max-width: 600px) {
-            .quote-body {
-                padding: 3.5rem 1.6rem 2rem;
-                min-height: 240px;
-            }
-            .quote-mark {
-                left: 1rem;
-                top: 0.8rem;
-                font-size: 4.5rem;
-            }
-            .controls {
-                padding: 0.85rem 1rem 1.15rem;
-                flex-wrap: wrap;
-                justify-content: center;
-            }
-            .status-badge {
-                order: -1;
-                width: 100%;
-                text-align: center;
-                margin-bottom: 0.25rem;
-            }
-        }
     </style>
 </head>
 <body>
 
-    <main class="quote-card" id="quote-card">
+    <main class="quote-card" id="quote-card" title="點擊顯示或隱藏控制列">
         <!-- 進度條 -->
         <div class="progress-track">
             <div class="progress-bar" id="progress-bar"></div>
@@ -381,8 +372,8 @@
             </div>
         </div>
 
-        <!-- 控制列 -->
-        <div class="controls">
+        <!-- 控制列（平時隱藏，輕點卡片叫出） -->
+        <div class="controls" id="controls">
             <div class="btn-group">
                 <button class="icon-btn" id="prev-btn" title="上一句">
                     <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
@@ -448,13 +439,14 @@
         let currentQuote = null;
 
         let isPaused = false;
-        let isHovered = false;
+        let controlsVisible = false;
         let elapsed = 0;
         let timerId = null;
         const TICK_MS = 50;
 
         // DOM 元素
         const quoteCard = document.getElementById('quote-card');
+        const controls = document.getElementById('controls');
         const quoteContent = document.getElementById('quote-content');
         const skeleton = document.getElementById('skeleton');
         const textEl = document.getElementById('text');
@@ -478,7 +470,26 @@
         // 初始化速度按鈕文字
         speedBtn.innerText = `${INTERVAL_MS / 1000}s`;
 
-        // 強化版 CSV 行解析器（支援英文逗號與雙引號）
+        // 切換控制列顯示／隱藏（專為教室觸控螢幕設計）
+        function setControlsVisible(show) {
+            controlsVisible = show;
+            quoteCard.classList.toggle('show-controls', show);
+        }
+
+        // 點擊卡片切換控制列
+        quoteCard.addEventListener('click', (e) => {
+            if (e.target.closest('.controls')) return;
+            setControlsVisible(!controlsVisible);
+        });
+
+        // 點擊卡片外的背景區，自動收起控制列
+        document.addEventListener('click', (e) => {
+            if (controlsVisible && !quoteCard.contains(e.target)) {
+                setControlsVisible(false);
+            }
+        });
+
+        // 強化版 CSV 行解析器
         function parseCSVLine(line) {
             const result = [];
             let current = '';
@@ -614,7 +625,8 @@
         function startTimer() {
             if (timerId) clearInterval(timerId);
             timerId = setInterval(() => {
-                if (!isPaused && !isHovered && quotesDatabase.length > 0) {
+                // 當工具列開啟時暫停倒數，方便老師操作或講解
+                if (!isPaused && !controlsVisible && quotesDatabase.length > 0) {
                     elapsed += TICK_MS;
                     updateProgressBar();
                     if (elapsed >= INTERVAL_MS) {
@@ -683,9 +695,6 @@
             updateProgressBar();
             showToast(`已切換為每 ${INTERVAL_MS / 1000} 秒自動播放`);
         });
-
-        quoteCard.addEventListener('mouseenter', () => { isHovered = true; });
-        quoteCard.addEventListener('mouseleave', () => { isHovered = false; });
 
         copyBtn.addEventListener('click', async () => {
             if (!currentQuote) return;
