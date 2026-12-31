@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>每日心靈雞湯｜KIKOPAPA</title>
+    <!-- 引入 Google Fonts：人文襯線體 (金句) + 現代無襯線體 (UI) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #f0f4f8 0%, #e6eeef 100%);
+            --card-bg: rgba(255, 255, 255, 0.92);
+            --card-border: rgba(255, 255, 255, 0.6);
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --accent-color: #2b9d92; /* 沉穩青綠色 */
+            --accent-soft: rgba(43, 157, 146, 0.12);
+            --btn-hover: #f1f5f9;
+            --shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+            --skeleton-base: #e2e8f0;
+            --skeleton-shine: #f8fafc;
+        }
+
+        [data-theme="dark"] {
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            --card-bg: rgba(30, 41, 59, 0.88);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --accent-color: #4fd1c5;
+            --accent-soft: rgba(79, 209, 197, 0.15);
+            --btn-hover: rgba(255, 255, 255, 0.08);
+            --shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+            --skeleton-base: #334155;
+            --skeleton-shine: #475569;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+            transition: background 0.4s ease, color 0.4s ease;
+        }
+
+        /* 主卡片容器 */
+        .quote-card {
+            position: relative;
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            max-width: 680px;
+            width: 100%;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.4s ease;
+        }
+
+        /* 頂部自動播放進度條 */
+        .progress-track {
+            width: 100%;
+            height: 4px;
+            background: var(--accent-soft);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: var(--accent-color);
+            transform-origin: left;
+            transition: width 0.1s linear;
+        }
+
+        /* 卡片內容區 */
+        .quote-body {
+            position: relative;
+            padding: 4rem 3.5rem 2.5rem;
+            min-height: 280px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        /* 背景裝飾大引號 */
+        .quote-mark {
+            position: absolute;
+            top: 1.2rem;
+            left: 2rem;
+            font-family: Georgia, serif;
+            font-size: 6rem;
+            line-height: 1;
+            color: var(--accent-color);
+            opacity: 0.12;
+            user-select: none;
+            pointer-events: none;
+        }
+
+        /* 金句文字與作者動畫區塊 */
+        .quote-content {
+            width: 100%;
+            transition: opacity 0.45s ease, transform 0.45s ease;
+        }
+
+        .quote-content.fade-out {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        .quote-text {
+            font-family: 'Noto Serif TC', serif;
+            font-size: clamp(1.35rem, 3.2vw, 1.85rem);
+            font-weight: 700;
+            line-height: 1.75;
+            letter-spacing: 0.05em;
+            margin-bottom: 1.8rem;
+            color: var(--text-primary);
+            word-break: break-word;
+        }
+
+        .quote-author {
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            letter-spacing: 0.08em;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .quote-author::before {
+            content: "";
+            display: inline-block;
+            width: 24px;
+            height: 1px;
+            background: var(--accent-color);
+            opacity: 0.7;
+        }
+
+        /* 骨架屏 (Loading Skeleton) */
+        .skeleton-wrapper {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .skeleton-line {
+            height: 1.4rem;
+            border-radius: 8px;
+            background: linear-gradient(90deg, var(--skeleton-base) 25%, var(--skeleton-shine) 50%, var(--skeleton-base) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* 底部控制列 */
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem 1.5rem;
+            border-top: 1px solid var(--card-border);
+        }
+
+        .btn-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .icon-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-secondary);
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .icon-btn:hover {
+            background: var(--btn-hover);
+            color: var(--accent-color);
+            transform: translateY(-1px);
+        }
+
+        .icon-btn:active {
+            transform: scale(0.95);
+        }
+
+        .icon-btn svg {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+            stroke-width: 2;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .status-badge {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            letter-spacing: 0.04em;
+        }
+
+        /* 頁尾署名 */
+
+/* 強化版品牌頁尾 */
+.footer {
+    margin-top: 1.75rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 1.15rem;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 999px;
+    box-shadow: 0 4px 15px rgba(15, 23, 42, 0.05);
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.footer:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1);
+}
+
+
+.brand-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--accent-color);
+    text-decoration: none;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    transition: opacity 0.2s ease;
+}
+
+.brand-link:hover {
+    opacity: 0.85;
+}
+
+.link-icon {
+    width: 14px;
+    height: 14px;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+        .footer a {
+            color: var(--accent-color);
+            text-decoration: none;
+            font-weight: 500;
+            transition: opacity 0.2s;
+        }
+
+        .footer a:hover {
+            opacity: 0.8;
+            text-decoration: underline;
+        }
+
+        /* 複製成功提示 Toast */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: #1e293b;
+            color: #ffffff;
+            padding: 0.65rem 1.4rem;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* 手機版適配 */
+        @media (max-width: 600px) {
+            .quote-body {
+                padding: 3.5rem 1.8rem 2rem;
+                min-height: 240px;
+            }
+            .quote-mark {
+                left: 1rem;
+                top: 0.8rem;
+                font-size: 4.5rem;
+            }
+            .controls {
+                padding: 0.85rem 1.25rem 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <main class="quote-card" id="quote-card">
+        <!-- 進度條 -->
+        <div class="progress-track">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+
+        <!-- 內容區 -->
+        <div class="quote-body">
+            <div class="quote-mark">“</div>
+            <div class="quote-content" id="quote-content">
+                <!-- 初始骨架屏 -->
+                <div class="skeleton-wrapper" id="skeleton">
+                    <div class="skeleton-line" style="width: 88%;"></div>
+                    <div class="skeleton-line" style="width: 65%;"></div>
+                    <div class="skeleton-line" style="width: 30%; height: 1rem; margin-top: 0.8rem;"></div>
+                </div>
+                <div class="quote-text" id="text" style="display: none;"></div>
+                <div class="quote-author" id="author" style="display: none;"></div>
+            </div>
+        </div>
+
+        <!-- 控制列 -->
+        <div class="controls">
+            <div class="btn-group">
+                <button class="icon-btn" id="prev-btn" title="上一句">
+                    <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                </button>
+                <button class="icon-btn" id="play-pause-btn" title="暫停 / 播放">
+                    <!-- 預設顯示暫停圖示 -->
+                    <svg id="pause-icon" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+                    <svg id="play-icon" viewBox="0 0 24 24" style="display:none;"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                </button>
+                <button class="icon-btn" id="next-btn" title="下一句">
+                    <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </button>
+            </div>
+
+            <span class="status-badge" id="status-badge">連線雲端中...</span>
+
+            <div class="btn-group">
+                <button class="icon-btn" id="copy-btn" title="複製這句話">
+                    <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                </button>
+                <button class="icon-btn" id="theme-btn" title="切換深淺色模式">
+                    <svg id="moon-icon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                    <svg id="sun-icon" viewBox="0 0 24 24" style="display:none;"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+                </button>
+            </div>
+        </div>
+    </main>
+
+<footer class="footer">
+    <span class="footer-label">每日心靈雞湯</span>
+    <span class="footer-divider">·</span>
+    <a href="https://www.kikopapa.com" target="_blank" rel="noopener" class="brand-link">
+        小樹爸爸｜KIKOPAPA
+        <svg viewBox="0 0 24 24" class="link-icon"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+    </a>
+</footer>
+
+    <div class="toast" id="toast">已複製金句到剪貼簿</div>
+
+    <script>
+        const csvUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS2sQi0ZwUZp-gfd2QaBa7mP0VRlG7yuAXm8lzawbctnhzsMBSukUqVKtQKDMik_oetgFnST-L96kAf/pub?output=csv';
+        const CACHE_KEY = 'kiko_quotes_cache_v1';
+        const INTERVAL_MS = 6000; // 每 6 秒切換一句
+
+        let quotesDatabase = [];
+        let history = [];
+        let historyPointer = -1;
+        let currentQuote = null;
+
+        let isPaused = false;
+        let isHovered = false;
+        let elapsed = 0;
+        let timerId = null;
+        const TICK_MS = 50;
+
+        // DOM 元素
+        const quoteCard = document.getElementById('quote-card');
+        const quoteContent = document.getElementById('quote-content');
+        const skeleton = document.getElementById('skeleton');
+        const textEl = document.getElementById('text');
+        const authorEl = document.getElementById('author');
+        const progressBar = document.getElementById('progress-bar');
+        const statusBadge = document.getElementById('status-badge');
+        const toastEl = document.getElementById('toast');
+
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const playPauseBtn = document.getElementById('play-pause-btn');
+        const pauseIcon = document.getElementById('pause-icon');
+        const playIcon = document.getElementById('play-icon');
+        const copyBtn = document.getElementById('copy-btn');
+        const themeBtn = document.getElementById('theme-btn');
+        const moonIcon = document.getElementById('moon-icon');
+        const sunIcon = document.getElementById('sun-icon');
+
+        // 強化版 CSV 行解析器（支援英文逗號與雙引號）
+        function parseCSVLine(line) {
+            const result = [];
+            let current = '';
+            let inQuotes = false;
+            for (let i = 0; i < line.length; i++) {
+                const char = line[i];
+                if (char === '"') {
+                    if (inQuotes && line[i + 1] === '"') {
+                        current += '"';
+                        i++;
+                    } else {
+                        inQuotes = !inQuotes;
+                    }
+                } else if (char === ',' && !inQuotes) {
+                    result.push(current.trim());
+                    current = '';
+                } else {
+                    current += char;
+                }
+            }
+            result.push(current.trim());
+            return result;
+        }
+
+        // 讀取並解析雲端 CSV
+        async function fetchQuotesFromCloud() {
+            // 1. 先嘗試讀取本地快取秒開顯示
+            const cached = localStorage.getItem(CACHE_KEY);
+            if (cached) {
+                try {
+                    const parsedCache = JSON.parse(cached);
+                    if (Array.isArray(parsedCache) && parsedCache.length > 0) {
+                        quotesDatabase = parsedCache;
+                        initCarousel();
+                        statusBadge.innerText = `共 ${quotesDatabase.length} 句（更新中）`;
+                    }
+                } catch (e) { /* 忽略快取損毀 */ }
+            }
+
+            // 2. 背景連線最新雲端資料
+            try {
+                const response = await fetch(csvUrl);
+                if (!response.ok) throw new Error('Network error');
+                const csvText = await response.text();
+                const lines = csvText.split(/\r?\n/);
+                const freshQuotes = [];
+
+                for (let i = 1; i < lines.length; i++) {
+                    const line = lines[i].trim();
+                    if (!line) continue;
+                    const parts = parseCSVLine(line);
+                    if (parts[0]) {
+                        freshQuotes.push({
+                            text: parts[0],
+                            author: parts[1] || '佚名'
+                        });
+                    }
+                }
+
+                if (freshQuotes.length > 0) {
+                    const wasEmpty = quotesDatabase.length === 0;
+                    quotesDatabase = freshQuotes;
+                    localStorage.setItem(CACHE_KEY, JSON.stringify(freshQuotes));
+                    statusBadge.innerText = `共 ${quotesDatabase.length} 句`;
+                    if (wasEmpty) initCarousel();
+                } else if (quotesDatabase.length === 0) {
+                    showFallbackMessage('表格內沒有找到任何金句。');
+                }
+            } catch (error) {
+                console.error('連線失敗:', error);
+                if (quotesDatabase.length === 0) {
+                    showFallbackMessage('無法連線到雲端資料庫，請檢查網路或網址。');
+                } else {
+                    statusBadge.innerText = `離線快取 (${quotesDatabase.length} 句)`;
+                }
+            }
+        }
+
+        function showFallbackMessage(msg) {
+            skeleton.style.display = 'none';
+            textEl.style.display = 'block';
+            textEl.innerText = msg;
+            statusBadge.innerText = '連線異常';
+        }
+
+        function initCarousel() {
+            skeleton.style.display = 'none';
+            textEl.style.display = 'block';
+            authorEl.style.display = 'inline-flex';
+            showNextQuote();
+            startTimer();
+        }
+
+        function renderQuote(quoteObj) {
+            currentQuote = quoteObj;
+            quoteContent.classList.add('fade-out');
+
+            setTimeout(() => {
+                textEl.innerText = quoteObj.text;
+                authorEl.innerText = quoteObj.author;
+                quoteContent.classList.remove('fade-out');
+            }, 350);
+        }
+
+        function showNextQuote() {
+            if (quotesDatabase.length === 0) return;
+            elapsed = 0;
+            updateProgressBar();
+
+            // 若之前有按「上一句」，則優先往前瀏覽歷史
+            if (historyPointer < history.length - 1) {
+                historyPointer++;
+                renderQuote(quotesDatabase[history[historyPointer]]);
+                return;
+            }
+
+            // 隨機抽選且盡量避免連續重複同一句
+            let randomIndex;
+            do {
+                randomIndex = Math.floor(Math.random() * quotesDatabase.length);
+            } while (quotesDatabase.length > 1 && randomIndex === history[historyPointer]);
+
+            history.push(randomIndex);
+            historyPointer = history.length - 1;
+            renderQuote(quotesDatabase[randomIndex]);
+        }
+
+        function showPrevQuote() {
+            if (historyPointer > 0) {
+                elapsed = 0;
+                updateProgressBar();
+                historyPointer--;
+                renderQuote(quotesDatabase[history[historyPointer]]);
+            }
+        }
+
+        function startTimer() {
+            if (timerId) clearInterval(timerId);
+            timerId = setInterval(() => {
+                if (!isPaused && !isHovered && quotesDatabase.length > 0) {
+                    elapsed += TICK_MS;
+                    updateProgressBar();
+                    if (elapsed >= INTERVAL_MS) {
+                        showNextQuote();
+                    }
+                }
+            }, TICK_MS);
+        }
+
+        function updateProgressBar() {
+            const pct = Math.min((elapsed / INTERVAL_MS) * 100, 100);
+            progressBar.style.width = `${pct}%`;
+        }
+
+        function showToast(msg) {
+            toastEl.innerText = msg;
+            toastEl.classList.add('show');
+            setTimeout(() => toastEl.classList.remove('show'), 2200);
+        }
+
+        // 事件綁定
+        nextBtn.addEventListener('click', showNextQuote);
+        prevBtn.addEventListener('click', showPrevQuote);
+
+        playPauseBtn.addEventListener('click', () => {
+            isPaused = !isPaused;
+            pauseIcon.style.display = isPaused ? 'none' : 'block';
+            playIcon.style.display = isPaused ? 'block' : 'none';
+            playPauseBtn.title = isPaused ? '繼續播放' : '暫停';
+        });
+
+        quoteCard.addEventListener('mouseenter', () => { isHovered = true; });
+        quoteCard.addEventListener('mouseleave', () => { isHovered = false; });
+
+        copyBtn.addEventListener('click', async () => {
+            if (!currentQuote) return;
+            const textToCopy = `「${currentQuote.text}」—— ${currentQuote.author}`;
+            try {
+                await navigator.clipboard.writeText(textToCopy);
+                showToast('已複製金句到剪貼簿');
+            } catch {
+                showToast('複製失敗，請手動選取文字');
+            }
+        });
+
+        // 主題切換（記憶偏好）
+        const savedTheme = localStorage.getItem('kiko_quote_theme');
+        if (savedTheme === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            moonIcon.style.display = 'none';
+            sunIcon.style.display = 'block';
+        }
+
+        themeBtn.addEventListener('click', () => {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            if (isDark) {
+                document.documentElement.removeAttribute('data-theme');
+                localStorage.setItem('kiko_quote_theme', 'light');
+                moonIcon.style.display = 'block';
+                sunIcon.style.display = 'none';
+            } else {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                localStorage.setItem('kiko_quote_theme', 'dark');
+                moonIcon.style.display = 'none';
+                sunIcon.style.display = 'block';
+            }
+        });
+
+        // 啟動
+        fetchQuotesFromCloud();
+    </script>
+</body>
+</html>
