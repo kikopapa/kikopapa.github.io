@@ -94,7 +94,7 @@
         <span id="statusText">目前顯示 KIKOPAPA 精選預設資料，點擊右上角按鈕可同步線上 Google Sheets 或匯入本機 CSV。</span>
       </div>
       <span id="dataSourceBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-sky-100 text-sky-800 whitespace-nowrap self-start sm:self-auto">
-        資料來源：內建範例資料
+        資料來源：Google Sheets（同步中）
       </span>
     </div>
 
@@ -257,6 +257,8 @@
     var SHEET_ID = '10okaGTJ9GhGSxL5h5bubHTORb2AtLDom0yg98l09doE';
     var GID = '666656063';
     var CSV_EXPORT_URL = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/export?format=csv&gid=' + GID;
+    // 備援：gviz 端點，供未登入／無痕視窗讀取公開試算表
+    var CSV_GVIZ_URL = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:csv&headers=1&gid=' + GID;
 
     // 多分類標籤配色表（支援自動輪替與特定分類固定色系）
     var TAG_COLOR_MAP = {
@@ -302,36 +304,8 @@
         .filter(Boolean);
     }
 
-    // 內建 KIKOPAPA 代表性預設文章資料
-    var DEFAULT_SAMPLE_DATA = [
-      { title: '我的理財之路 (1)：為什麼工程師也需要建立被動收入系統？', dateStart: '2022-03-10', categoriesRaw: 'Money, Personal grow', url: 'https://www.kikopapa.com/2022/03/my-financial-journey-1.html', indexStatus: '已編入索引', status: 'Published' },
-      { title: '我的理財之路 (2)：記帳不是為了省錢，而是為了看清現金流向', dateStart: '2022-03-24', categoriesRaw: 'Money, Productivity', url: 'https://www.kikopapa.com/2022/03/my-financial-journey-2.html', indexStatus: '已編入索引', status: 'Published' },
-      { title: '我的理財之路 (3)：緊急預備金要存多少？家庭風險防禦網規劃', dateStart: '2022-04-08', categoriesRaw: 'Money', url: 'https://www.kikopapa.com/2022/04/my-financial-journey-3.html', indexStatus: '已編入索引', status: 'Published' },
-      { title: '我的理財之路 (4)：從主動選股到指數化投資 ETF 的心態轉變', dateStart: '2022-04-22', categoriesRaw: 'Money, 棋道體悟', url: 'https://www.kikopapa.com/2022/04/my-financial-journey-4.html', indexStatus: '已編入索引', status: 'Published' },
-      { title: '我的理財之路 (5)：資產配置實戰——股債比例如何隨年齡調整？', dateStart: '2022-05-06', categoriesRaw: 'Money', url: 'https://www.kikopapa.com/2022/05/my-financial-journey-5.html', indexStatus: '已找到但未建立索引', status: 'Published' },
-      { title: '我的理財之路 (6)：複利的威力與時間維度，別在起跑點頻繁換車', dateStart: '2022-05-20', categoriesRaw: 'Money, Personal grow', url: 'https://www.kikopapa.com/2022/05/my-financial-journey-6.html', indexStatus: '已編入索引', status: 'Published' },
-      { title: '士林橋下的圍棋時光：從街頭對弈看人生的厚勢與實地', dateStart: '2023-04-18', categoriesRaw: '棋道體悟, Personal grow', url: 'https://www.kikopapa.com/2023/04/shilin-bridge-weiqi.html', indexStatus: '已編入索引', status: 'Published' },
-      { title: '動物圍棋王國：用故事化教學帶孩子愛上黑與白的世界', dateStart: '2023-09-05', categoriesRaw: '兒童圍棋, 圍棋技法', url: 'https://www.kikopapa.com/2023/09/animal-weiqi-kingdom.html', indexStatus: '已編入索引', status: 'Published' },
-      { title: '卡達夏夫指數互動模擬器：從能源文明等級思考人類的未來', dateStart: '2024-06-12', categoriesRaw: '自學與技能, Productivity', url: 'https://www.kikopapa.com/2024/06/kardashev-scale-simulator.html', indexStatus: '已編入索引', status: 'Published' },
-      { title: '兒童圍棋 12 堂課 (1)：認識棋盤、氣的概念與第一聲「吃子」', dateStart: '2023-09-12', categoriesRaw: '兒童圍棋、圍棋技法', url: 'https://www.kikopapa.com/2023/09/kids-weiqi-lesson-1.html', indexStatus: '已編入索引', status: 'Published' },
-      { title: '兒童圍棋 12 堂課 (2)：雙叫吃與門吃——培養孩子的觀察力與計算力', dateStart: '2023-09-26', categoriesRaw: '兒童圍棋/圍棋技法', url: 'https://www.kikopapa.com/2023/09/kids-weiqi-lesson-2.html', indexStatus: '已檢索但未建立索引', status: 'Published' },
-      { title: '兒童圍棋 12 堂課 (3)：真眼與假眼——活棋的兩個條件詳解', dateStart: '2023-10-10', categoriesRaw: '兒童圍棋, 圍棋技法', url: 'https://www.kikopapa.com/2023/10/kids-weiqi-lesson-3.html', indexStatus: '已編入索引', status: 'Published' },
-      { title: '圍棋十訣現代解讀：「不得貪勝」在投資與職涯中的啟示', dateStart: '2022-10-16', categoriesRaw: '棋道體悟, Money, 職涯轉型', url: 'https://www.kikopapa.com/2022/10/weiqi-ten-commandments.html', indexStatus: '已編入索引', status: 'Published' },
-      { title: '覆盤的力量：為什麼棋手輸棋後的第一件事是重新擺一遍？', dateStart: '2023-08-11', categoriesRaw: '棋道體悟, Productivity', url: 'https://www.kikopapa.com/2023/08/weiqi-post-game-review.html', indexStatus: '已編入索引', status: 'Published' },
-      { title: 'PARA 筆記法實戰：如何用 Notion 打造工程師的第二大腦？', dateStart: '2023-03-18', categoriesRaw: 'Productivity, 自學與技能', url: 'https://www.kikopapa.com/2023/03/para-method-notion.html', indexStatus: '已編入索引', status: 'Published' },
-      { title: '深度工作力（Deep Work）讀後感：在碎片化時代保護專注力', dateStart: '2021-08-15', categoriesRaw: 'Book Review, Productivity', url: 'https://www.kikopapa.com/2021/08/deep-work-review.html', indexStatus: '已找到但未建立索引', status: 'Published' },
-      { title: '原子習慣讀後感：每天進步 1% 的系統化行為設計', dateStart: '2021-09-12', categoriesRaw: 'Book Review, Personal grow', url: 'https://www.kikopapa.com/2021/09/atomic-habits-review.html', indexStatus: '已編入索引', status: 'Published' },
-      { title: '納瓦爾寶典核心金句與思考：財富、槓桿與專長', dateStart: '2023-06-10', categoriesRaw: 'Book Review, Money, Personal grow', url: 'https://www.kikopapa.com/2023/06/naval-almanack-notes.html', indexStatus: '已編入索引', status: 'Published' },
-      { title: '2022 年度回顧：財務自由藍圖與親子圍棋啟蒙', dateStart: '2022-12-30', categoriesRaw: '年度回顧, Money, 兒童圍棋', url: 'https://www.kikopapa.com/2022/12/2022-review.html', indexStatus: '已編入索引', status: 'Published' },
-      { title: '2023 年度回顧：寫作輸出與職涯第二曲線探索', dateStart: '2023-12-31', categoriesRaw: '年度回顧, 職涯轉型', url: 'https://www.kikopapa.com/2023/12/2023-review.html', indexStatus: '已編入索引', status: 'Published' },
-      { title: '2024 年度回顧：從單點突破到建立長期複利系統', dateStart: '2024-12-28', categoriesRaw: '年度回顧, Productivity, Personal grow', url: 'https://www.kikopapa.com/2024/12/2024-review.html', indexStatus: '已編入索引', status: 'Published' },
-      { title: 'AI 時代的個人生產力工作流：LLM 輔助閱讀、寫作與程式開發', dateStart: '2024-04-22', categoriesRaw: 'Productivity, 自學與技能', url: 'https://www.kikopapa.com/2024/04/ai-productivity-workflow.html', indexStatus: '已編入索引', status: 'Published' },
-      { title: 'Google Apps Script 自動化實戰：串接試算表與 Blogger 內容管理', dateStart: '2024-03-25', categoriesRaw: '自學與技能, Productivity', url: 'https://www.kikopapa.com/2024/03/google-apps-script-automation.html', indexStatus: '已編入索引', status: 'Published' },
-      { title: '軟體工程師的職涯轉型思考：從純技術開發走向產品與商業價值', dateStart: '2024-03-01', categoriesRaw: '職涯轉型, Personal grow', url: 'https://www.kikopapa.com/2024/03/engineer-career-transition.html', indexStatus: '已編入索引', status: 'Published' },
-      { title: 'FIRE 財務自由運動實踐筆記：4% 法則在台灣適用嗎？', dateStart: '2023-02-14', categoriesRaw: 'Money', url: 'https://www.kikopapa.com/2023/02/fire-movement-taiwan.html', indexStatus: '已檢索但未建立索引', status: 'Published' },
-      { title: '2025 年度回顧：內容創作與圍棋教育的交織成長', dateStart: '2025-12-29', categoriesRaw: '年度回顧, 兒童圍棋, 棋道體悟', url: 'https://www.kikopapa.com/2025/12/2025-review.html', indexStatus: '已編入索引', status: 'Published' },
-      { title: '我的理財之路 (7)：長期主義者的資產再平衡紀律', dateStart: '2026-02-10', categoriesRaw: 'Money, Productivity', url: 'https://www.kikopapa.com/2026/02/my-financial-journey-7.html', indexStatus: '已編入索引', status: 'Published' }
-    ];
+    // 不內建範例資料：同步失敗時顯示空白，避免讀者看到假文章
+    var DEFAULT_SAMPLE_DATA = [];
 
     var allArticles = [];
     var currentQuickFilter = 'all';
@@ -389,15 +363,16 @@
         indexStatus: item.indexStatus,
         status: item.status
       }));
-      document.getElementById('lastSyncTime').textContent = '預設資料已載入';
+      document.getElementById('lastSyncTime').textContent = '尚未同步';
       refreshDashboard();
     }
 
     // 從 Google Sheets CSV 同步最新資料
-    function loadSheetData() {
+    function loadSheetData(url) {
+      const source = typeof url === 'string' ? url : CSV_EXPORT_URL;
       updateStatusBanner('正在連線至 Google Sheets 抓取最新 CSV 資料...', '同步中...', 'info');
 
-      Papa.parse(CSV_EXPORT_URL, {
+      Papa.parse(source, {
         download: true,
         header: true,
         skipEmptyLines: true,
@@ -424,19 +399,20 @@
             document.getElementById('lastSyncTime').textContent = '最後同步：' + new Date().toLocaleTimeString();
           } else {
             updateStatusBanner(
-              '⚠️ 讀取到的線上資料為空，請確認試算表權限是否已設為「知道連結的使用者均可檢視」或「發布到網路」。目前保留範例資料。',
-              '同步受限（保留範例）',
+              '⚠️ 讀取到的線上資料為空，請確認試算表權限是否已設為「知道連結的使用者均可檢視」或「發布到網路」。請稍後重新整理。',
+              '同步受限',
               'warning'
             );
           }
         },
         error: function() {
+          if (source === CSV_EXPORT_URL) { loadSheetData(CSV_GVIZ_URL); return; }
           updateStatusBanner(
             '⚠️ 無法直接連線至 Google Sheets（可能因試算表為私人權限）。請使用「📂 匯入本機 CSV」或將試算表「檔案 → 共用 → 發布到網路 (CSV)」。',
-            '連線受阻（保留範例）',
+            '連線受阻',
             'warning'
           );
-          showToast('無法直接存取試算表，已保留範例資料');
+          showToast('無法直接存取試算表，請稍後再試');
         }
       });
     }
